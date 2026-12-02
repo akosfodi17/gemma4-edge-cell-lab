@@ -1,0 +1,41 @@
+# Optional NVIDIA GPU Docker Compose stack for high-throughput CellGemma-E4B (vLLM + Lab API)
+# Usage:
+#   docker compose --profile gpu up -d
+# Or lightweight CPU / Demo API only:
+#   docker compose up -d cellgemma-lab
+
+services:
+  cellgemma-vllm:
+    image: vllm/vllm-openai:latest
+    profiles: ["gpu"]
+    command: ["--model", "google/cellgemma-e4b", "--dtype", "bfloat16", "--max-model-len", "16384"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - huggingface_cache:/root/.cache/huggingface
+    shm_size: "16g"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  cellgemma-lab:
+    image: python:3.12-slim
+    working_dir: /app/cellgemma_lab
+    command: >
+      sh -c "pip install --no-cache-dir -e . && cellgemma-lab serve --host 0.0.0.0 --port 8420"
+    ports:
+      - "8420:8420"
+    volumes:
+      - ./:/app
+      - huggingface_cache:/root/.cache/huggingface
+    environment:
+      CELLGEMMA_BACKEND: "${CELLGEMMA_BACKEND:-auto}"
+      CELLGEMMA_OPENAI_BASE_URL: "${CELLGEMMA_OPENAI_BASE_URL:-http://cellgemma-vllm:8000/v1}"
+      CELLGEMMA_ALLOW_MOCK: "${CELLGEMMA_ALLOW_MOCK:-1}"
+
+volumes:
+  huggingface_cache:

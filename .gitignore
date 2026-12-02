@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & local caches
+.env
+.env.local
+config/runtime_profile.json
+models/
+*.litertlm
+*.gguf
+*.safetensors
+
+# Flutter / Dart
+flutter_edge_lab/.dart_tool/
+flutter_edge_lab/.flutter-plugins
+flutter_edge_lab/.flutter-plugins-dependencies
+flutter_edge_lab/.packages
+flutter_edge_lab/.pub-cache/
+flutter_edge_lab/build/
+flutter_edge_lab/windows/flutter/ephemeral/
+flutter_edge_lab/linux/flutter/ephemeral/
+flutter_edge_lab/macos/Flutter/ephemeral/
+flutter_edge_lab/ios/Pods/
+flutter_edge_lab/ios/.symlinks/
+flutter_edge_lab/android/.gradle/
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CellGemma-E4B &amp; Gemma 4 Local Lab</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a30;
+      --border: #253052;
+      --text: #e6ecf8;
+      --muted: #93a3c7;
+      --accent: #4fd1c5;
+      --up: #34d399;
+      --down: #fb7185;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      padding: 20px 28px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(90deg, #10172d, #15213d);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.01em; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem;
+      padding: 4px 10px; border-radius: 999px; background: #1c2747; border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    main { max-width: 1260px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; grid-template-columns: 380px 1fr; }
+    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1rem; color: var(--accent); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: #0d1326; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.9rem;
+    }
+    button {
+      margin-top: 14px; width: 100%; padding: 11px 16px; border: 0; border-radius: 10px;
+      background: linear-gradient(135deg, #2dd4bf, #38bdf8); color: #08121f;
+      font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+    .bar-row { display: grid; grid-template-columns: 82px 1fr 64px; align-items: center; gap: 8px; margin: 5px 0; font-size: 0.84rem; }
+    .bar-track { background: #0c1224; height: 10px; border-radius: 6px; overflow: hidden; }
+    .bar-fill-up { height: 100%; background: var(--up); border-radius: 6px; }
+    .bar-fill-down { height: 100%; background: var(--down); border-radius: 6px; }
+    .pathway { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 8px; background: #0f162b; margin: 6px 0; font-size: 0.85rem; }
+    .pill-up { color: var(--up); font-weight: 700; }
+    .pill-down { color: var(--down); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .stat { background: #0e1529; border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; min-width: 120px; }
+    .stat strong { display: block; font-size: 1.15rem; color: var(--text); }
+    pre { background: #0b1020; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.78rem; color: #b9c8e8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🧬 CellGemma-E4B &amp; Gemma 4 Local Lab</h1>
+      <div class="muted">2-lépcsős egysejtű perturbációs labor (Stage 1 DEG + Stage 2 ExpressionDecoder)</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <span class="badge" id="statusBadge">Betöltés...</span>
+      <span class="badge" id="hwBadge">Hardver...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Perturbáció beállítása</h2>
+      <label for="dataset">Adathalmaz / ExpressionDecoder (13 előtanított)</label>
+      <select id="dataset"></select>
+
+      <label for="ptype">Perturbáció típusa</label>
+      <select id="ptype">
+        <option value="small_molecule">Kis molekula / gyógyszer (Drug + SMILES)</option>
+        <option value="crispr">CRISPR gén knockdown (KG mondattal)</option>
+        <option value="cytokine">Citokin stimuláció (PBMC)</option>
+        <option value="clinical">Klinikai kezelés (TISCH)</option>
+      </select>
+
+      <div id="drugFields">
+        <label for="drugName">Gyógyszer neve</label>
+        <input id="drugName" value="Panobinostat" />
+        <label for="drugSmiles">SMILES (opcionális, de ajánlott)</label>
+        <input id="drugSmiles" value="Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1" />
+        <label for="conc">Koncentráció (mértékegységgel)</label>
+        <input id="conc" value="0.5 uM" />
+      </div>
+
+      <div id="geneFields" style="display:none;">
+        <label for="genes">Gén szimbólum(ok), vesszővel (pl. MYC vagy MYC, TP53)</label>
+        <input id="genes" value="MYC" />
+      </div>
+
+      <div id="clinicalFields" style="display:none;">
+        <label for="clinicalName">Klinikai terápia</label>
+        <input id="clinicalName" value="Anti-PD-1 immunotherapy" />
+      </div>
+
+      <button id="runBtn">🚀 CellGemma predikció futtatása</button>
+      <p class="muted" style="margin-top:12px;">
+        💡 Tipp: A Flutter Edge AI alkalmazásból a helyi <strong>Gemma 4</strong> automatikusan meghívja ugyanezt az API-t tool calling segítségével, és magyarul elmagyarázza a biológiai hatásmechanizmust!
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Predikciós eredmények</h2>
+      <div id="outputArea" class="muted">Válassz perturbációt bal oldalon, majd indítsd el a futtatást.</div>
+    </section>
+  </main>
+
+  <script>
+    const datasetEl = document.getElementById('dataset');
+    const ptypeEl = document.getElementById('ptype');
+    const runBtn = document.getElementById('runBtn');
+    const outputArea = document.getElementById('outputArea');
+
+    function syncFields() {
+      const t = ptypeEl.value;
+      document.getElementById('drugFields').style.display = t === 'small_molecule' ? 'block' : 'none';
+      document.getElementById('geneFields').style.display = (t === 'crispr' || t === 'cytokine') ? 'block' : 'none';
+      document.getElementById('clinicalFields').style.display = t === 'clinical' ? 'block' : 'none';
+    }
+    ptypeEl.addEventListener('change', syncFields);
+
+    async function init() {
+      const [h, hw, ds] = await Promise.all([
+        fetch('/health').then(r => r.json()),
+        fetch('/hardware').then(r => r.json()),
+        fetch('/datasets').then(r => r.json()),
+      ]);
+      document.getElementById('statusBadge').textContent = `Backend: ${h.backend}${h.is_mock ? ' (Demo)' : ''}`;
+      document.getElementById('hwBadge').textContent = `Tier: ${hw.recommended_tier} · ${hw.ram_total_gb} GB RAM`;
+      datasetEl.innerHTML = ds.datasets.map(d => `<option value="${d.id}">${d.id} — ${d.display_name}</option>`).join('');
+    }
+
+    function renderBars(rows, isUp) {
+      const maxAbs = Math.max(0.01, ...rows.map(r => Math.abs(r.predicted_lfc)));
+      return rows.slice(0, 10).map(r => {
+        const pct = Math.min(100, Math.round((Math.abs(r.predicted_lfc) / maxAbs) * 100));
+        return `<div class="bar-row">
+          <strong>${isUp ? '+' : '-'}${r.gene}</strong>
+          <div class="bar-track"><div class="${isUp ? 'bar-fill-up' : 'bar-fill-down'}" style="width:${pct}%"></div></div>
+          <span class="${isUp ? 'pill-up' : 'pill-down'}">${r.predicted_lfc >= 0 ? '+' : ''}${r.predicted_lfc.toFixed(3)}</span>
+        </div>`;
+      }).join('');
+    }
+
+    runBtn.addEventListener('click', async () => {
+      runBtn.disabled = true;
+      outputArea.innerHTML = '<div class="muted">Predikció futtatása (Stage 1 + Stage 2 ExpressionDecoder)...</div>';
+      try {
+        const t = ptypeEl.value;
+        const body = {
+          dataset: datasetEl.value,
+          perturbation_type: t,
+          drug_name: document.getElementById('drugName').value,
+          drug_smiles: document.getElementById('drugSmiles').value,
+          concentration: document.getElementById('conc').value,
+          gene_symbols: document.getElementById('genes').value.split(',').map(s => s.trim()).filter(Boolean),
+          clinical_treatment: document.getElementById('clinicalName').value,
+          top_n: 12,
+        };
+        const res = await fetch('/predict', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'API hiba');
+
+        const s = data.analysis.stats;
+        outputArea.innerHTML = `
+          <div class="stats">
+            <div class="stat"><span class="muted">Gének</span><strong>${s.num_genes}</strong></div>
+            <div class="stat"><span class="muted">Stage 1 (+ / -)</span><strong>+${s.stage1_up_count} / -${s.stage1_down_count}</strong></div>
+            <div class="stat"><span class="muted">LFC L2 Norm</span><strong>${s.lfc_l2_norm}</strong></div>
+            <div class="stat"><span class="muted">Futásidő</span><strong>${data.elapsed_ms} ms</strong></div>
+          </div>
+          <div class="grid2">
+            <div><h3 style="color:var(--up);margin:4px 0 8px;">▲ Felülszabályozott (+GENE)</h3>${renderBars(data.analysis.top_upregulated, true)}</div>
+            <div><h3 style="color:var(--down);margin:4px 0 8px;">▼ Alulszabályozott (-GENE)</h3>${renderBars(data.analysis.top_downregulated, false)}</div>
+          </div>
+          <h3 style="margin:18px 0 8px;color:var(--accent);">Érintett biológiai útvonalak (Hallmark)</h3>
+          ${data.analysis.pathways.slice(0, 6).map(p => `
+            <div class="pathway">
+              <span>${p.pathway} <span class="muted">(${p.matched_genes.slice(0,5).join(', ')})</span></span>
+              <span class="${p.mean_lfc >= 0 ? 'pill-up' : 'pill-down'}">${p.direction} (${p.mean_lfc >= 0 ? '+' : ''}${p.mean_lfc.toFixed(3)})</span>
+            </div>
+          `).join('')}
+          <details style="margin-top:14px;">
+            <summary class="muted" style="cursor:pointer;">Stage 1 nyers kimenet &amp; metaadatok</summary>
+            <pre>${data.stage1.raw_deg_text}</pre>
+          </details>
+          <p class="muted" style="margin-top:10px;">⚠️ ${data.disclaimer}</p>
+        `;
+      } catch (err) {
+        outputArea.innerHTML = `<div style="color:var(--down);">Hiba: ${err.message}</div>`;
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

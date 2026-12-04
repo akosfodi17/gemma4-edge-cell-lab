@@ -1,16 +1,11 @@
-# Render.com Blueprint — LeletÉrtő (leleterto.hu) EU Frankfurt Production Stack
-# Használat: Render Dashboard -> New -> Blueprint -> válaszd ki ezt a GitHub repót!
 services:
   - type: web
     name: leleterto-hu
     runtime: docker
     region: frankfurt
-    plan: starter
     dockerfilePath: ./deploy/Dockerfile
     dockerContext: .
-    branch: main
     healthCheckPath: /health
-    autoDeploy: true
     envVars:
       - key: PORT
         value: "8420"
@@ -26,24 +21,5 @@ services:
         value: mock
       - key: CELLGEMMA_ALLOW_MOCK
         value: "1"
-      # Az alábbi 4 csoportot a Render Environment fülén tudod bármikor kitölteni (sync: false = nem írja felül deploykor)
-      - key: MEDGEMMA2_API_URL
-        sync: false
-      - key: MEDGEMMA2_API_KEY
-        sync: false
       - key: MEDGEMMA2_MODEL
         value: google/medgemma-2-E4B-it
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_ANON_KEY
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: STRIPE_SECRET_KEY
-        sync: false
-      - key: STRIPE_WEBHOOK_SECRET
-        sync: false
-      - key: BILLINGO_API_KEY
-        sync: false
-      - key: BILLINGO_BLOCK_ID
-        sync: false

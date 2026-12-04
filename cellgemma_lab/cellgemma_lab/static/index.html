@@ -262,7 +262,19 @@
     <!-- FRIENDLY HERO ONBOARDING (auto-hides once logged in) -->
     <section class="hero" id="heroOnboarding">
       <div class="hero-copy">
-        <div class="hero-badge">Built on MedGemma 2 (26B · Gemma 4) · 100% Magyarul · Automata TAJ-védelem</div>
+        <div class="hero-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="gemSparkHero" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4285F4"/>
+                <stop offset="50%" stop-color="#0c7269"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#gemSparkHero)" d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z"/>
+          </svg>
+          Built on MedGemma 2 (26B · Gemma 4) · 100% Magyarul · Automata TAJ-védelem
+        </div>
         <h2>Értsd meg a laborleleted 10 másodperc alatt</h2>
         <p>Töltsd fel a PDF laborleleted vagy másold be az értékeket — azonnal közérthető magyar magyarázatot és 5 okos kérdést kapsz az orvosodhoz.</p>
         <div class="hero-steps">
@@ -594,8 +606,20 @@ Kálium: 4.4 mmol/L</textarea>
       </div>
     </section>
 
-    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:0.79rem;color:var(--muted);">
-      <span><strong>LeletÉrtő</strong> (`leleterto.hu`) · <strong>Built on MedGemma 2 (26B MoE · Gemma 4)</strong> · EU adatfeldolgozás</span>
+    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:0.79rem;color:var(--muted);">
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <linearGradient id="gemSparkFoot" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4285F4"/>
+              <stop offset="50%" stop-color="#0c7269"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#gemSparkFoot)" d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z"/>
+        </svg>
+        <strong>LeletÉrtő</strong> (leleterto.hu) · <strong>Built on MedGemma 2 (26B MoE · Gemma 4)</strong> · EU adatfeldolgozás
+      </span>
       <span>Automatikus TAJ/PII-törlés · Tájékoztató &amp; dokumentációs segédlet (nem önálló orvosi diagnózis)</span>
     </footer>
   </main>

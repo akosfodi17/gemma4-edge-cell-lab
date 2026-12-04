@@ -599,7 +599,7 @@ class MedGemmaStudioService:
         self.default_ollama_url = os.getenv("MEDGEMMA2_OLLAMA_URL", "http://127.0.0.1:11434/v1")
         self.default_litert_url = os.getenv("MEDGEMMA2_LITERT_URL", "http://127.0.0.1:8080/v1")
         self.default_model = os.getenv("MEDGEMMA2_MODEL", "google/medgemma-2-26B-A4B-it")
-        self.timeout_s = float(os.getenv("MEDGEMMA2_TIMEOUT", "90"))
+        self.timeout_s = float(os.getenv("MEDGEMMA2_TIMEOUT", "120"))
 
     def _auth_headers(self) -> dict[str, str]:
         if self.api_key:
@@ -632,29 +632,55 @@ class MedGemmaStudioService:
                 seen.add(url)
                 t0 = time.perf_counter()
                 try:
-                    r = client.get(f"{url}/models")
-                    latency_ms = round((time.perf_counter() - t0) * 1000, 1)
-                    if r.status_code == 200:
-                        models_data = r.json().get("data", [])
-                        model_ids = [m.get("id", "") for m in models_data if isinstance(m, dict)]
-                        has_medgemma = any("medgemma" in mid.lower() for mid in model_ids)
-                        entry = {
-                            "runtime": name,
-                            "base_url": url,
-                            "online": True,
-                            "latency_ms": latency_ms,
-                            "models": model_ids[:10],
-                            "medgemma2_ready": has_medgemma,
-                        }
-                        statuses.append(entry)
-                        if active_live is None and (has_medgemma or name in ("custom", "eu-gpu")):
-                            active_live = {
+                    if "api.runpod.ai/v2/" in url:
+                        health_url = url.rstrip("/").removesuffix("/openai/v1") + "/health"
+                        r = client.get(health_url, timeout=4.0)
+                        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+                        if r.status_code == 200:
+                            health_data = r.json() if r.content else {}
+                            workers = health_data.get("workers", {}) if isinstance(health_data, dict) else {}
+                            entry = {
                                 "runtime": name,
                                 "base_url": url,
-                                "model": next((m for m in model_ids if "medgemma" in m.lower()), model),
+                                "online": True,
+                                "latency_ms": latency_ms,
+                                "models": [model],
+                                "medgemma2_ready": True,
+                                "workers": workers,
                             }
+                            statuses.append(entry)
+                            if active_live is None:
+                                active_live = {
+                                    "runtime": name,
+                                    "base_url": url,
+                                    "model": model,
+                                }
+                        else:
+                            statuses.append({"runtime": name, "base_url": url, "online": False, "status_code": r.status_code})
                     else:
-                        statuses.append({"runtime": name, "base_url": url, "online": False, "status_code": r.status_code})
+                        r = client.get(f"{url}/models")
+                        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+                        if r.status_code == 200:
+                            models_data = r.json().get("data", [])
+                            model_ids = [m.get("id", "") for m in models_data if isinstance(m, dict)]
+                            has_medgemma = any("medgemma" in mid.lower() for mid in model_ids)
+                            entry = {
+                                "runtime": name,
+                                "base_url": url,
+                                "online": True,
+                                "latency_ms": latency_ms,
+                                "models": model_ids[:10],
+                                "medgemma2_ready": has_medgemma,
+                            }
+                            statuses.append(entry)
+                            if active_live is None and (has_medgemma or name in ("custom", "eu-gpu")):
+                                active_live = {
+                                    "runtime": name,
+                                    "base_url": url,
+                                    "model": next((m for m in model_ids if "medgemma" in m.lower()), model),
+                                }
+                        else:
+                            statuses.append({"runtime": name, "base_url": url, "online": False, "status_code": r.status_code})
                 except Exception:
                     statuses.append({"runtime": name, "base_url": url, "online": False})
 

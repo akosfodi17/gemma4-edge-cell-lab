@@ -239,3 +239,45 @@ def test_profile_update_family_profiles_and_account_deletion(tmp_path: Path) -> 
     assert me_after.status_code == 401
 
 
+def test_runpod_serverless_health_probe(monkeypatch) -> None:
+    import httpx
+    from cellgemma_lab.medgemma_service import MedGemmaStudioService
+
+    requested_urls: list[str] = []
+
+    class FakeResponse:
+        status_code = 200
+        content = b'{"workers":{"idle":0,"initializing":1}}'
+
+        def json(self) -> dict:
+            return {"workers": {"idle": 0, "initializing": 1}}
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb) -> None:
+            return None
+
+        def get(self, url: str, **kwargs) -> FakeResponse:
+            requested_urls.append(url)
+            if url == "https://api.runpod.ai/v2/test123/health":
+                return FakeResponse()
+            raise httpx.ConnectError("offline")
+
+    monkeypatch.setenv("MEDGEMMA2_API_URL", "https://api.runpod.ai/v2/test123/openai/v1")
+    monkeypatch.setenv("MEDGEMMA2_API_KEY", "rpa_dummy_key")
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+
+    svc = MedGemmaStudioService()
+    assert svc.timeout_s == 120.0
+    status = svc.probe_runtimes()
+    assert requested_urls[0] == "https://api.runpod.ai/v2/test123/health"
+    assert status["mode"] == "live"
+    assert status["active_endpoint"]["base_url"] == "https://api.runpod.ai/v2/test123/openai/v1"
+    assert status["endpoints"][0]["medgemma2_ready"] is True
+    assert status["endpoints"][0]["workers"] == {"idle": 0, "initializing": 1}
+

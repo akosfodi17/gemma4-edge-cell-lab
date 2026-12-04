@@ -563,18 +563,21 @@
 
     <div class="app-layout">
       <aside class="sidebar" aria-label="Munkafelületek">
-        <div class="side-label">Páciens &amp; Család</div>
+        <div class="side-label">Mindennapi használat</div>
         <button class="nav-btn active" data-tab="b2c" type="button">🩺 Vérkép &amp; Trendek</button>
-
-        <div class="side-label">Labor &amp; Orvos (B2B)</div>
-        <button class="nav-btn" data-tab="b2b" type="button">🏥 Labor &amp; A4 PDF</button>
-        <button class="nav-btn" data-tab="gp" type="button">📋 Orvosi SOAP &amp; FHIR</button>
-        <button class="nav-btn" data-tab="vision" type="button">🔬 Kép &amp; Kalkulátorok</button>
-
-        <div class="side-label">Fiók &amp; Rendszer</div>
+        <button class="nav-btn" data-tab="photo" type="button">📷 Fotó &amp; Anyajegy</button>
         <button class="nav-btn" data-tab="billing" type="button">💳 Csomagok &amp; GDPR</button>
 
+        <div class="side-label b2b-only" style="display:none;">Orvos &amp; Labor (B2B)</div>
+        <button class="nav-btn b2b-only" data-tab="b2b" type="button" style="display:none;">🏥 Labor &amp; A4 PDF</button>
+        <button class="nav-btn b2b-only" data-tab="gp" type="button" style="display:none;">📋 Orvosi SOAP &amp; FHIR</button>
+        <button class="nav-btn b2b-only" data-tab="vision" type="button" style="display:none;">🔬 Kép &amp; Kalkulátorok</button>
+
         <div class="side-footer">
+          <label style="display:flex;align-items:center;gap:8px;margin:0 0 6px;cursor:pointer;font-size:0.78rem;color:var(--ink);">
+            <input type="checkbox" id="toggleB2bMode" style="width:auto;" />
+            Orvosi / Labor nézet
+          </label>
           <span style="display:inline-flex;align-items:center;gap:6px;">
             <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
               <defs><linearGradient id="gemSparkSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#256e75"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
@@ -677,6 +680,66 @@ Kálium: 4.4 mmol/L</textarea>
                   <button class="btn btn-secondary btn-sm" id="refreshTrendsBtn" type="button">Trendek frissítése</button>
                 </div>
                 <div id="trendsOutput" class="muted">Lépj be a <strong>Google</strong> vagy <strong>B2C Demo</strong> gombbal a többhónapos grafikonok megtekintéséhez.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1B: B2C PHOTO & MOLE (ABCDE) + PAPER REPORT CAMERA -->
+        <section class="panel" id="tab-photo">
+          <div class="split">
+            <div class="card">
+              <div class="card-head">
+                <h2>Fotó készítése vagy feltöltése</h2>
+                <span class="chip ok">Mobilkamera kész</span>
+              </div>
+              <p class="muted" style="margin-top:0;">Készíts éles fotót telefonnal vagy tölts fel képet — akár egy <strong>papír leletről</strong>, akár egy <strong>anyajegyről / bőrelváltozásról</strong> bőrgyógyászati vizit előtt.</p>
+
+              <label for="photoMode">Mit fotózol most?</label>
+              <select id="photoMode">
+                <option value="dermatology">Anyajegy / Bőrelváltozás (ABCDE vizit-előkészítő)</option>
+                <option value="paper_lab">Papír laborlelet / Zárójelentés</option>
+                <option value="medication">Gyógyszeres doboz / Recept</option>
+              </select>
+
+              <label>1. Fotó készítése vagy kép kiválasztása</label>
+              <div class="dropzone" id="photoDropZone">
+                <input id="photoInput" type="file" accept="image/*" capture="environment" />
+                <div class="dropzone-title">📷 Kattints ide a kamera megnyitásához vagy kép feltöltéséhez</div>
+                <div class="dropzone-sub">Tipp: jó fényben, élesen fotózz; anyajegynél tegyél mellé egy vonalzót vagy pénzérmét</div>
+              </div>
+
+              <div id="photoPreviewWrap" style="display:none;margin-top:12px;text-align:center;">
+                <img id="photoPreviewImg" alt="Feltöltött fotó" style="max-width:100%;max-height:240px;border-radius:12px;border:1px solid var(--border);" />
+              </div>
+
+              <label for="photoNote">Rövid megjegyzés (pl. mióta van ott, változott-e a színe/mérete?)</label>
+              <input id="photoNote" type="text" placeholder="pl. Hátamon lévő anyajegy, mintha sötétedett volna az elmúlt 3 hónapban" />
+
+              <div class="btn-row">
+                <button class="btn btn-primary btn-lg" id="runPhotoBtn" type="button">Kép elemzése &amp; Kérdések összeállítása</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="card">
+                <div class="card-head">
+                  <h2>Eredmény &amp; Orvosi vizit-előkészítő</h2>
+                  <span class="muted" id="photoMeta">Válassz egy képet bal oldalon</span>
+                </div>
+                <div id="photoOut" class="muted">A fotó feltöltése után itt jelenik meg a közérthető leírás és az orvosodnak szánt kérdéslista.</div>
+              </div>
+
+              <div class="card" style="background:var(--cream);border-color:#dfd6c5;">
+                <h3 style="margin-bottom:6px;">Fontos bőrgyógyászati szabály (ABCDE)</h3>
+                <p class="muted" style="margin:0 0 8px;">Egyetlen fénykép vagy AI sem tudja helyettesíteni a bőrgyógyászati <strong>dermatoszkópos vizsgálatot</strong>. Mindig menj el szakorvoshoz, ha az alábbiak közül bármelyiket észleled:</p>
+                <ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--ink);">
+                  <li><strong>A (Aszimmetria):</strong> a két fele nem egyforma</li>
+                  <li><strong>B (Szél / Border):</strong> elmosódott, csipkézett szél</li>
+                  <li><strong>C (Szín / Color):</strong> több szín (barna, fekete, vörös) keveredik</li>
+                  <li><strong>D (Átmérő):</strong> 6 mm-nél nagyobb</li>
+                  <li><strong>E (Változás / Evolving):</strong> nő, sötétedik, viszket vagy vérzik</li>
+                </ul>
               </div>
             </div>
           </div>
@@ -1022,6 +1085,77 @@ Kálium: 4.4 mmol/L</textarea>
       showWorkspace('b2b');
     });
 
+    function setB2bMode(enabled) {
+      document.querySelectorAll('.b2b-only').forEach(el => {
+        el.style.display = enabled ? (el.classList.contains('nav-btn') ? 'flex' : 'block') : 'none';
+      });
+      const chk = document.getElementById('toggleB2bMode');
+      if (chk) chk.checked = !!enabled;
+    }
+
+    document.getElementById('toggleB2bMode').addEventListener('change', (e) => {
+      setB2bMode(e.target.checked);
+    });
+
+    // B2C Photo & Mole (ABCDE) / Paper Lab camera handler
+    let photoDataUrl = '';
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        photoDataUrl = r.result;
+        const img = document.getElementById('photoPreviewImg');
+        img.src = photoDataUrl;
+        document.getElementById('photoPreviewWrap').style.display = 'block';
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('runPhotoBtn').addEventListener('click', async () => {
+      const out = document.getElementById('photoOut');
+      const btn = document.getElementById('runPhotoBtn');
+      if (!photoDataUrl) {
+        out.innerHTML = '<div class="box warn">Először készíts egy fotót vagy válassz ki egy képet bal oldalon!</div>';
+        return;
+      }
+      const mode = document.getElementById('photoMode').value;
+      const note = document.getElementById('photoNote').value.trim();
+      const modality = mode === 'dermatology' ? 'dermatology' : 'microscopy';
+      const question = mode === 'dermatology'
+        ? `Anyajegy / bőrelváltozás ABCDE előszűrési vizit-előkészítő. Páciens megjegyzése: ${note || 'nincs'}. Írd le közérthetően magyarul a látható jellemzőket, és adj 3-5 kérdést a bőrgyógyászhoz. Ne adj diagnózist!`
+        : `Papír lelet / gyógyszer fotó értelmezése közérthetően magyarul. Megjegyzés: ${note || 'nincs'}.`;
+
+      btn.disabled = true;
+      out.innerHTML = '<div class="muted">Kép elemzése folyamatban...</div>';
+      try {
+        const r = await fetch('/api/medgemma/vision', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({
+            image_data_url: photoDataUrl,
+            modality,
+            question,
+            ...getEngineCfg(),
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Hiba a kép elemzésekor');
+        document.getElementById('photoMeta').textContent = `${d.execution_mode.toUpperCase()} · ${d.elapsed_ms} ms`;
+        out.innerHTML = `
+          <div class="box patient">
+            <div class="box-tag">Közérthető összefoglaló</div>
+            <div style="white-space:pre-line;">${esc(d.findings)}</div>
+          </div>
+          <div class="box warn" style="margin-top:10px;">
+            <strong>Fontos:</strong> Ez a leírás tájékoztató és orvosi vizitre felkészítő segédlet — nem helyettesíti a személyes szakorvosi (bőrgyógyászati / dermatoszkópos) vizsgálatot.
+          </div>
+        `;
+        if (state.user) await loadSession();
+      } catch (err) {
+        out.innerHTML = `<div class="box err">${esc(err.message)}</div>`;
+      } finally { btn.disabled = false; }
+    });
+
     // Auth UI
     function syncUserUi() {
       const qChip = document.getElementById('quotaChip');
@@ -1034,6 +1168,7 @@ Kálium: 4.4 mmol/L</textarea>
         banner.textContent = 'Vendég mód — lépj be Google-fiókkal a leletek és trendek mentéséhez';
         authBtn.textContent = 'Belépés / Google';
         logoutBtn.style.display = 'none';
+        setB2bMode(false);
         return;
       }
       const sub = state.user.subscription;
@@ -1041,7 +1176,9 @@ Kálium: 4.4 mmol/L</textarea>
       banner.textContent = `Bejelentkezve: ${state.user.full_name} (${state.user.email})`;
       authBtn.textContent = state.user.full_name.split(' ')[0];
       logoutBtn.style.display = 'inline-flex';
-      showWorkspace(state.user.role === 'b2b_clinician' ? 'b2b' : 'b2c');
+      const isB2b = state.user.role === 'b2b_clinician' || state.user.role === 'org_admin';
+      setB2bMode(isB2b);
+      showWorkspace(isB2b ? 'b2b' : 'b2c');
 
       const org = state.user.organization;
       if (org) {

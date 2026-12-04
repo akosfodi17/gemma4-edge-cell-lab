@@ -281,3 +281,24 @@ def test_runpod_serverless_health_probe(monkeypatch) -> None:
     assert status["endpoints"][0]["medgemma2_ready"] is True
     assert status["endpoints"][0]["workers"] == {"idle": 0, "initializing": 1}
 
+
+def test_workspace_lock_blocks_public_auth(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("LOCK_PUBLIC_WORKSPACE", "true")
+    client = _make_client(tmp_path)
+
+    cfg = client.get("/api/auth/config")
+    assert cfg.status_code == 200
+    assert cfg.json()["workspace_locked"] is True
+
+    reg = client.post(
+        "/api/auth/register",
+        json={"email": "uj@example.hu", "password": "secret123", "full_name": "Teszt"},
+    )
+    assert reg.status_code == 403
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "demo@lelet.hu", "password": "demo1234"},
+    )
+    assert login.status_code == 403
+

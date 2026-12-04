@@ -1279,15 +1279,39 @@ Kálium: 4.4 mmol/L</textarea>
     </div>
   </div>
 
+  <!-- Zárt fejlesztői mód tájékoztató modal -->
+  <div class="modal-backdrop" id="devLockModal" role="dialog" aria-modal="true" aria-labelledby="devLockTitle">
+    <div style="background:#fff;border-radius:20px;max-width:440px;width:92%;padding:28px 28px 24px;box-shadow:0 24px 60px rgba(15,23,42,.25);position:relative;text-align:center;">
+      <button type="button" id="closeDevLockBtn" aria-label="Bezárás" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.35rem;cursor:pointer;color:#64748b;">&times;</button>
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:0.78rem;font-weight:700;margin-bottom:14px;">Zárt belső fejlesztés</div>
+      <h2 id="devLockTitle" style="font-family:var(--serif);font-size:1.65rem;margin:0 0 10px;color:#0f172a;">Hamarosan indulunk</h2>
+      <p style="color:#475569;font-size:0.94rem;line-height:1.55;margin:0 0 18px;">
+        A <strong>Leletértő</strong> belső rendszere jelenleg fejlesztés és zárt tesztelés alatt áll, ezért a belépés és a feltöltés átmenetileg szünetel.
+      </p>
+      <button type="button" id="devLockOkBtn" class="btn btn-primary" style="width:100%;">Rendben</button>
+    </div>
+  </div>
+
   <script>
     const state = {
       token: localStorage.getItem('lelet_token') || '',
       user: null,
       authMode: 'login',
+      workspaceLocked: false,
       lastSoapCopy: '',
       lastVisDataUrl: '',
       orgLogoDataUrl: '',
     };
+
+    function isLocalDevHost() {
+      const h = window.location.hostname;
+      return h === 'localhost' || h === '127.0.0.1';
+    }
+
+    function showDevLockNotice() {
+      const m = document.getElementById('devLockModal');
+      if (m) m.classList.add('open');
+    }
 
     function esc(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1319,11 +1343,19 @@ Kálium: 4.4 mmol/L</textarea>
     }
 
     function openAuthGate(mode = 'login') {
+      if (state.workspaceLocked) {
+        showDevLockNotice();
+        return;
+      }
       setAuthMode(mode);
       document.getElementById('authModal').classList.add('open');
     }
 
     function showWorkspace(tab = 'b2c') {
+      if (state.workspaceLocked) {
+        showDevLockNotice();
+        return;
+      }
       if (!state.user) {
         openAuthGate('register');
         return;
@@ -1375,6 +1407,7 @@ Kálium: 4.4 mmol/L</textarea>
       document.getElementById('runLabBtn').click();
     });
     document.getElementById('landB2bDemoBtn').addEventListener('click', async () => {
+      if (state.workspaceLocked) { showDevLockNotice(); return; }
       await quickLogin('labor@praxis.hu', 'labor1234');
       showWorkspace('b2b');
     });
@@ -1621,11 +1654,20 @@ Kálium: 4.4 mmol/L</textarea>
     }
 
     async function startGoogleAuth() {
+      if (state.workspaceLocked) {
+        showDevLockNotice();
+        return;
+      }
       const errEl = document.getElementById('authErr');
       if (errEl) errEl.textContent = '';
       try {
         const r = await fetch('/api/auth/config');
         const cfg = await r.json();
+        if (cfg.workspace_locked && !isLocalDevHost()) {
+          state.workspaceLocked = true;
+          showDevLockNotice();
+          return;
+        }
         if (!cfg.google_oauth_enabled || !cfg.supabase_url) {
           document.getElementById('authModal').classList.add('open');
           if (errEl) errEl.textContent = 'A gyors Google-belépés jelenleg beállítás alatt áll. Add meg az e-mail címedet lentebb, vagy próbáld ki a Demo fiókot!';
@@ -1641,6 +1683,18 @@ Kálium: 4.4 mmol/L</textarea>
     }
 
     async function loadSession() {
+      try {
+        const cfgResp = await fetch('/api/auth/config');
+        if (cfgResp.ok) {
+          const cfg = await cfgResp.json();
+          if (cfg.workspace_locked && !isLocalDevHost()) {
+            state.workspaceLocked = true;
+            state.user = null;
+            showLanding();
+            return;
+          }
+        }
+      } catch (_) {}
       const oauthOk = await handleOAuthCallback();
       if (oauthOk) return;
       if (!state.token) { syncUserUi(); return; }
@@ -1687,9 +1741,14 @@ Kálium: 4.4 mmol/L</textarea>
     document.getElementById('profLoginOpenBtn').addEventListener('click', () => openAuthGate('login'));
     document.getElementById('authBtn').addEventListener('click', openAuthModalOrProfile);
     document.getElementById('closeAuthBtn').addEventListener('click', () => document.getElementById('authModal').classList.remove('open'));
+    document.getElementById('closeDevLockBtn').addEventListener('click', () => document.getElementById('devLockModal').classList.remove('open'));
+    document.getElementById('devLockOkBtn').addEventListener('click', () => document.getElementById('devLockModal').classList.remove('open'));
     document.getElementById('profGoBillingBtn').addEventListener('click', () => showWorkspace('billing'));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') document.getElementById('authModal').classList.remove('open');
+      if (e.key === 'Escape') {
+        document.getElementById('authModal').classList.remove('open');
+        document.getElementById('devLockModal').classList.remove('open');
+      }
     });
     document.getElementById('toggleB2bRegBtn').addEventListener('click', () => {
       const w = document.getElementById('b2bRegWrap');
@@ -2176,7 +2235,8 @@ Kálium: 4.4 mmol/L</textarea>
       if (landGrid) landGrid.innerHTML = html;
 
       document.querySelectorAll('[data-plan]').forEach(btn => btn.addEventListener('click', async () => {
-        if (!state.token) { document.getElementById('authModal').classList.add('open'); return; }
+        if (state.workspaceLocked) { showDevLockNotice(); return; }
+        if (!state.token) { openAuthGate('login'); return; }
         const r2 = await fetch('/api/billing/checkout', {
           method: 'POST', headers: authHeaders(),
           body: JSON.stringify({ tier: btn.dataset.plan }),

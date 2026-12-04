@@ -415,6 +415,9 @@ def create_app(
 
     # ---------- Auth & GDPR ----------
 
+    def _is_workspace_locked() -> bool:
+        return os.getenv("LOCK_PUBLIC_WORKSPACE", "").strip().lower() in ("1", "true", "yes", "on")
+
     @app.get("/api/auth/config")
     def auth_config() -> dict[str, Any]:
         sb_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
@@ -425,10 +428,16 @@ def create_app(
             "supabase_url": sb_url if enabled else "",
             "provider": "google",
             "fallback_modes": ["email", "demo"],
+            "workspace_locked": _is_workspace_locked(),
         }
 
     @app.post("/api/auth/oauth/supabase")
     def auth_oauth_supabase(payload: SupabaseOAuthPayload) -> dict[str, Any]:
+        if _is_workspace_locked():
+            raise HTTPException(
+                status_code=403,
+                detail="A belső rendszer jelenleg fejlesztés és zárt tesztelés alatt áll.",
+            )
         sb_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
         sb_anon = os.getenv("SUPABASE_ANON_KEY", "").strip()
         if not sb_url or not sb_anon:
@@ -462,6 +471,11 @@ def create_app(
 
     @app.post("/api/auth/register")
     def auth_register(payload: RegisterPayload) -> dict[str, Any]:
+        if _is_workspace_locked():
+            raise HTTPException(
+                status_code=403,
+                detail="A belső rendszer jelenleg fejlesztés és zárt tesztelés alatt áll.",
+            )
         try:
             return saas.register_user(
                 email=payload.email,
@@ -475,6 +489,11 @@ def create_app(
 
     @app.post("/api/auth/login")
     def auth_login(payload: LoginPayload) -> dict[str, Any]:
+        if _is_workspace_locked():
+            raise HTTPException(
+                status_code=403,
+                detail="A belső rendszer jelenleg fejlesztés és zárt tesztelés alatt áll.",
+            )
         try:
             return saas.authenticate(payload.email, payload.password)
         except ValueError as exc:

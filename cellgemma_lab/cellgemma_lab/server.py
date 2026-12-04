@@ -13,6 +13,7 @@ from typing import Any
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from cellgemma_lab.billing_integrations import (
@@ -307,6 +308,9 @@ def create_app(
                     headers={"Retry-After": "60"},
                 )
         return await call_next(request)
+
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     @app.get("/", response_class=HTMLResponse)
     def dashboard() -> HTMLResponse:

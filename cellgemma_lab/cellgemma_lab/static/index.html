@@ -5,18 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LeletÉrtő &amp; MedGemma Praxis Studio — Érthető Vérkép &amp; Labor AI</title>
   <meta name="description" content="Magyar B2C és B2B MedGemma 2 webapplikáció: érthető vérkép-elemzés, trendkövetés, automatikus TAJ/PII anonimizálás, saját logós A4 PDF Okoslelet és háziorvosi SOAP/BNO/FHIR." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f9f9;
+      --bg: #f7f5f0;
       --surface: #ffffff;
-      --subtle: #eef4f4;
-      --border: #d8e4e6;
-      --border-strong: #b6c9cd;
-      --ink: #0f1c24;
-      --muted: #4b616e;
-      --primary: #0c7269;
-      --primary-hover: #095a53;
-      --primary-soft: #e4f4f1;
+      --subtle: #f1eee7;
+      --border: #e4dfd5;
+      --border-strong: #cfc8ba;
+      --ink: #1a2124;
+      --muted: #5a6468;
+      --teal: #256e75;
+      --teal-dark: #1b545a;
+      --teal-soft: #e6f2f3;
+      --cream: #f8f4ec;
       --accent: #0369a1;
       --accent-soft: #e6f2fa;
       --ok: #15803d;
@@ -25,169 +29,314 @@
       --warn-soft: #fef3e2;
       --err: #b91c1c;
       --err-soft: #fdeaea;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 28, 36, 0.05);
-      --shadow-lg: 0 18px 45px rgba(15, 28, 36, 0.16);
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(26, 33, 36, 0.05);
+      --shadow-lg: 0 22px 60px rgba(15, 22, 25, 0.22);
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg); color: var(--ink);
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
 
-    /* Topbar */
-    .topbar {
+    /* ---------- LANDING ANNOUNCEMENT BAR ---------- */
+    .announce-bar {
+      background: var(--teal); color: #ffffff; text-align: center;
+      padding: 8px 16px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.01em;
+    }
+
+    /* ---------- LANDING HERO (Full-Bleed Editorial) ---------- */
+    .landing-hero {
+      position: relative; min-height: 86vh; display: flex; flex-direction: column; justify-content: space-between;
+      background: #1d2325 url('/static/hero-lelet.jpg') center center / cover no-repeat;
+      color: #ffffff; overflow: hidden;
+    }
+    .landing-hero::before {
+      content: ""; position: absolute; inset: 0; z-index: 1;
+      background:
+        linear-gradient(90deg, rgba(19, 21, 20, 0.84) 0%, rgba(19, 21, 20, 0.54) 48%, rgba(19, 21, 20, 0.14) 100%),
+        linear-gradient(180deg, rgba(19, 21, 20, 0.34) 0%, rgba(19, 21, 20, 0.08) 45%, rgba(19, 21, 20, 0.72) 100%);
+    }
+    .hero-inner {
+      position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto;
+      padding: 20px 28px 36px; display: flex; flex-direction: column; justify-content: space-between; min-height: 86vh;
+    }
+
+    /* Floating Glassmorphic Pill Navbar */
+    .glass-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 10px 14px 10px 22px; border-radius: 16px;
+      background: rgba(26, 26, 24, 0.48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+    .wordmark {
+      font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; color: #ffffff;
+      text-decoration: none; display: inline-flex; align-items: center; cursor: pointer;
+    }
+    .wordmark span { color: #96c7cc; font-weight: 500; }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.88); text-decoration: none; font-size: 0.88rem; font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: #ffffff; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-login-btn {
+      appearance: none; background: transparent; border: 0; color: rgba(255, 255, 255, 0.92);
+      font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; padding: 8px 12px;
+    }
+    .nav-login-btn:hover { color: #ffffff; }
+    .btn-cream {
+      appearance: none; border: 0; border-radius: 999px; background: var(--cream); color: #192224;
+      padding: 10px 20px; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16); transition: transform 0.12s, background 0.15s;
+    }
+    .btn-cream:hover { background: #ffffff; transform: translateY(-1px); }
+    .btn-cream-lg { padding: 13px 26px; font-size: 0.95rem; }
+
+    /* Hero Main Copy & Bottom Trust Strip */
+    .hero-main {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 32px; margin-top: auto; padding-top: 64px;
+    }
+    .hero-left { max-width: 560px; }
+    .glass-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.8rem; font-weight: 600;
+      color: #f4f1ea; margin-bottom: 18px;
+    }
+    .hero-title {
+      font-family: var(--serif); font-style: italic; font-weight: 400;
+      font-size: clamp(2.8rem, 5.2vw, 4.4rem); line-height: 1.03; margin: 0 0 16px;
+      letter-spacing: -0.01em; color: #ffffff;
+    }
+    .hero-sub {
+      font-size: 1.06rem; line-height: 1.6; color: rgba(255, 255, 255, 0.88);
+      margin: 0 0 26px; max-width: 470px;
+    }
+    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .btn-glass {
+      appearance: none; border-radius: 999px; background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff;
+      padding: 12px 20px; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; transition: background 0.15s;
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .hero-pillars {
+      display: flex; flex-wrap: wrap; align-items: stretch; gap: 0;
+      padding-bottom: 4px;
+    }
+    .pillar {
+      padding: 4px 22px; border-left: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .pillar:first-child { border-left: 0; padding-left: 0; }
+    .pillar strong { display: block; font-size: 1rem; font-weight: 700; color: #ffffff; }
+    .pillar span { font-size: 0.82rem; color: rgba(255, 255, 255, 0.78); }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hero-inner { padding: 14px 16px 28px; }
+      .pillar { border-left: 0; padding: 6px 14px 6px 0; }
+    }
+
+    /* ---------- LANDING EDITORIAL SECTIONS ---------- */
+    .land-sec { max-width: 1240px; margin: 0 auto; padding: 68px 24px; }
+    .land-sec-head { text-align: center; max-width: 640px; margin: 0 auto 38px; }
+    .land-eyebrow {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--teal); margin-bottom: 8px;
+    }
+    .land-h2 {
+      font-family: var(--serif); font-size: clamp(2rem, 3.4vw, 2.75rem); font-weight: 400;
+      margin: 0 0 10px; line-height: 1.12; color: var(--ink);
+    }
+    .land-lead { margin: 0; color: var(--muted); font-size: 0.98rem; }
+
+    .step-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .ed-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 26px; box-shadow: var(--shadow);
+    }
+    .ed-num {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--teal-soft); color: var(--teal);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.9rem; margin-bottom: 14px;
+    }
+    .ed-card h3 { margin: 0 0 8px; font-size: 1.06rem; font-weight: 700; }
+    .ed-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .sample-showcase {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 28px; box-shadow: var(--shadow); display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 26px; align-items: center;
+    }
+    .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+    }
+    .faq-item summary { cursor: pointer; font-weight: 700; font-size: 0.95rem; color: var(--ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .faq-item summary::after { content: "+"; font-size: 1.2rem; color: var(--teal); font-weight: 600; }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p { margin: 10px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    @media (max-width: 900px) {
+      .step-grid, .sample-showcase { grid-template-columns: 1fr; }
+      .land-sec { padding: 48px 16px; }
+    }
+
+    /* ---------- POST-LOGIN INTERNAL WORKSPACE UI/UX ---------- */
+    .app-shell { display: none; min-height: 100vh; background: var(--bg); }
+    .app-shell.active { display: block; }
+    .landing-view.hidden { display: none; }
+
+    .app-topbar {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border); padding: 12px 24px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-mark {
-      width: 40px; height: 40px; border-radius: 11px;
-      background: linear-gradient(135deg, #0c7269, #0369a1); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 16px; flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(12, 114, 105, 0.25);
+    .app-brand { display: flex; align-items: center; gap: 12px; }
+    .app-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 15px;
     }
-    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .app-wordmark { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+    .app-wordmark span { color: var(--teal); font-weight: 600; }
+    .app-sub { font-size: 0.76rem; color: var(--muted); }
     .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
     .chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
       font-size: 0.76rem; font-weight: 600; border: 1px solid var(--border); background: var(--subtle); color: var(--muted);
     }
     .chip.ok { background: var(--ok-soft); border-color: #b7e4c7; color: var(--ok); }
-    .chip.primary { background: var(--primary-soft); border-color: #b5dfd9; color: var(--primary); }
+    .chip.primary { background: var(--teal-soft); border-color: #b8dce0; color: var(--teal); }
     .chip.accent { background: var(--accent-soft); border-color: #bae0f5; color: var(--accent); }
 
-    /* Tabs */
-    .nav-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; overflow-x: auto; }
-    .nav-tabs { max-width: 1320px; margin: 0 auto; display: flex; gap: 6px; white-space: nowrap; }
+    .app-layout {
+      max-width: 1380px; margin: 0 auto; padding: 22px 24px 56px;
+      display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 22px; align-items: start;
+    }
+    .sidebar {
+      position: sticky; top: 82px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .side-label {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); padding: 8px 12px 4px;
+    }
     .nav-btn {
-      appearance: none; border: 0; border-bottom: 3px solid transparent; background: transparent;
-      color: var(--muted); padding: 13px 16px; font: inherit; font-weight: 600; font-size: 0.87rem; cursor: pointer;
-      transition: color 0.15s, background 0.15s;
+      appearance: none; border: 0; background: transparent; text-align: left; width: 100%;
+      color: var(--muted); padding: 11px 13px; border-radius: 11px; font: inherit; font-weight: 600;
+      font-size: 0.87rem; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: background 0.14s, color 0.14s;
     }
     .nav-btn:hover { color: var(--ink); background: var(--subtle); }
-    .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: transparent; }
+    .nav-btn.active { color: #ffffff; background: var(--teal); box-shadow: 0 4px 12px rgba(37, 110, 117, 0.22); }
+    .side-footer {
+      margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 0.77rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px;
+    }
 
-    /* Layout */
-    .shell { max-width: 1320px; margin: 0 auto; padding: 22px 24px 56px; }
-
-    /* Friendly Hero Onboarding */
-    .hero {
-      background: linear-gradient(135deg, #ffffff 0%, #eaf6f4 100%);
-      border: 1px solid #c3e2de; border-radius: 18px; padding: 22px 24px; margin-bottom: 18px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
-      box-shadow: var(--shadow);
+    @media (max-width: 960px) {
+      .app-layout { grid-template-columns: 1fr; padding: 14px 14px 48px; }
+      .sidebar { position: static; flex-direction: row; overflow-x: auto; padding: 8px; border-radius: 14px; }
+      .side-label, .side-footer { display: none; }
+      .nav-btn { white-space: nowrap; width: auto; padding: 9px 13px; }
     }
-    .hero-copy { max-width: 680px; }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-      background: var(--primary-soft); color: var(--primary); font-size: 0.76rem; font-weight: 700; margin-bottom: 8px;
-    }
-    .hero h2 { margin: 0 0 6px; font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
-    .hero p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    .hero-steps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .step-pill {
-      display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 600; color: var(--ink);
-    }
-    .step-num {
-      width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-size: 0.72rem; font-weight: 800;
-    }
-    .hero-cta { display: flex; flex-direction: column; gap: 8px; min-width: 250px; }
-
-    /* Google Auth Button */
-    .btn-google {
-      appearance: none; width: 100%; background: #ffffff; color: #1f2937; border: 1px solid #cbd5e1;
-      border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); transition: background 0.15s, border-color 0.15s;
-    }
-    .btn-google:hover { background: #f8fafc; border-color: #94a3b8; }
 
     .notice {
-      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
-      border-radius: 12px; padding: 11px 15px; margin-bottom: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--teal);
+      border-radius: 14px; padding: 11px 16px; margin-bottom: 18px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       font-size: 0.82rem; color: var(--muted);
     }
     .panel { display: none; }
     .panel.active { display: block; animation: fadeIn 0.16s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .split { display: grid; grid-template-columns: minmax(340px, 460px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .split { display: grid; grid-template-columns: minmax(330px, 440px) minmax(0, 1fr); gap: 20px; align-items: start; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 960px) {
       .split, .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .topbar, .nav-wrap, .shell { padding-left: 14px; padding-right: 14px; }
-      .hero-cta { width: 100%; }
     }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
     .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    .card h2 { margin: 0; font-size: 1.02rem; font-weight: 700; }
-    .card h3 { margin: 0 0 8px; font-size: 0.9rem; font-weight: 700; }
+    .card h2 { margin: 0; font-size: 1.04rem; font-weight: 700; }
+    .card h3 { margin: 0 0 8px; font-size: 0.92rem; font-weight: 700; }
     .muted { color: var(--muted); font-size: 0.83rem; }
 
-    /* Friendly PDF Dropzone */
+    /* Dropzone */
     .dropzone {
-      position: relative; border: 2px dashed #9ecbc5; background: #f4fbfa; border-radius: 12px;
-      padding: 14px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+      position: relative; border: 2px dashed #9fc5c9; background: #f2f8f8; border-radius: 14px;
+      padding: 16px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s;
       margin-top: 6px;
     }
-    .dropzone:hover { border-color: var(--primary); background: var(--primary-soft); }
-    .dropzone input[type="file"] {
-      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-    }
-    .dropzone-title { font-weight: 700; font-size: 0.88rem; color: var(--primary); }
+    .dropzone:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .dropzone-title { font-weight: 700; font-size: 0.89rem; color: var(--teal); }
     .dropzone-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
     label { display: block; font-size: 0.79rem; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
     input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
-      width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px;
+      width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
       padding: 9px 12px; font: inherit; color: var(--ink);
     }
     textarea { resize: vertical; min-height: 115px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(12, 114, 105, 0.14); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(37, 110, 117, 0.14); }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .btn {
-      appearance: none; border: 1px solid transparent; border-radius: 9px; padding: 9px 15px;
+      appearance: none; border: 1px solid transparent; border-radius: 999px; padding: 9px 16px;
       font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: background 0.15s, transform 0.05s;
     }
     .btn:active { transform: translateY(1px); }
     .btn:disabled { opacity: 0.5; cursor: wait; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
     .btn-secondary { background: var(--subtle); color: var(--ink); border-color: var(--border); }
-    .btn-secondary:hover { background: #e1ecee; }
+    .btn-secondary:hover { background: #e6e1d6; }
     .btn-danger { background: var(--err-soft); color: var(--err); border-color: #f4b8b8; }
-    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
-    .btn-lg { padding: 11px 18px; font-size: 0.92rem; width: 100%; }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+    .btn-lg { padding: 11px 20px; font-size: 0.92rem; width: 100%; }
+
+    .btn-google {
+      appearance: none; width: 100%; background: #ffffff; color: #1f2937; border: 1px solid #cbd5e1;
+      border-radius: 999px; padding: 11px 18px; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05); transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-google:hover { background: #f8fafc; border-color: #94a3b8; }
 
     .preset-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .preset-btn {
       appearance: none; border: 1px solid var(--border); background: var(--subtle); color: var(--ink);
-      border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
-    .preset-btn:hover, .preset-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .preset-btn:hover, .preset-btn.active { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
 
-    /* Content boxes */
-    .box { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-top: 12px; }
-    .box.patient { background: var(--primary-soft); border-color: #b5dfd9; }
+    .box { background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 12px; }
+    .box.patient { background: var(--teal-soft); border-color: #b8dce0; }
     .box.warn { background: var(--warn-soft); border-color: #f5d09b; color: var(--warn); }
     .box.err { background: var(--err-soft); border-color: #f4b8b8; color: var(--err); }
     .box.ok { background: var(--ok-soft); border-color: #b7e4c7; color: var(--ok); }
-    .box-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary); margin-bottom: 5px; }
+    .box-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--teal); margin-bottom: 5px; }
 
     .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     @media (max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi { background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
     .kpi span { display: block; font-size: 0.73rem; color: var(--muted); }
     .kpi strong { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -202,153 +351,298 @@
     .pill-unmapped { background: var(--subtle); color: var(--muted); }
 
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .tag { padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); border: 1px solid #c5e2f5; }
+    .tag { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); border: 1px solid #c5e2f5; }
 
-    pre { margin: 8px 0 0; background: #10202b; color: #dcebf5; padding: 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 0.75rem; max-height: 260px; }
-    details summary { cursor: pointer; font-weight: 600; font-size: 0.81rem; color: var(--primary); }
+    pre { margin: 8px 0 0; background: #141c20; color: #dcebf5; padding: 12px; border-radius: 10px; overflow-x: auto; font-family: var(--mono); font-size: 0.75rem; max-height: 260px; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 0.82rem; color: var(--teal); }
 
-    /* Plan cards */
     .plan-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px; box-shadow: var(--shadow);
     }
-    .plan-card.active-plan { border: 2px solid var(--primary); }
-    .plan-price { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .plan-card.active-plan { border: 2px solid var(--teal); }
+    .plan-price { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .plan-price span { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
 
-    /* Auth Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 28, 36, 0.52); backdrop-filter: blur(3px); z-index: 60;
+      position: fixed; inset: 0; background: rgba(15, 22, 25, 0.56); backdrop-filter: blur(4px); z-index: 60;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; max-width: 440px; width: 100%; padding: 24px; box-shadow: var(--shadow-lg); }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; max-width: 440px; width: 100%; padding: 24px; box-shadow: var(--shadow-lg); }
     .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--muted); font-size: 0.78rem; }
     .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-
-    /* Trend SVG box */
-    .trend-card { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .trend-card { background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark">LÉ</div>
-      <div>
-        <h1>LeletÉrtő</h1>
-        <div class="brand-sub">Érthető vérkép &amp; laborértelmező · Automatikus TAJ-védelem · EU</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span class="chip primary" id="quotaChip">Vendég mód</span>
-      <span class="chip accent" id="medgemmaChip">AI Motor: ...</span>
-      <button class="btn btn-secondary btn-sm" id="demoB2cBtn">Gyors próba (Demo)</button>
-      <button class="btn btn-secondary btn-sm" id="demoB2bBtn">Labor Demo</button>
-      <button class="btn btn-primary btn-sm" id="authBtn">Belépés / Google</button>
-    </div>
-  </header>
 
-  <nav class="nav-wrap" aria-label="Munkafelületek">
-    <div class="nav-tabs">
-      <button class="nav-btn active" data-tab="b2c">1. Vérkép &amp; Lelet Értelmező</button>
-      <button class="nav-btn" data-tab="b2b">2. Labor &amp; Rendelő (PDF)</button>
-      <button class="nav-btn" data-tab="gp">3. Orvosi Jegyzet (SOAP)</button>
-      <button class="nav-btn" data-tab="vision">4. Kép &amp; Kalkulátorok</button>
-      <button class="nav-btn" data-tab="billing">5. Csomagok &amp; Beállítások</button>
-    </div>
-  </nav>
+  <!-- ==================== 1. EDITORIAL LANDING PAGE (Pre-Login) ==================== -->
+  <div class="landing-view" id="landingView">
+    <div class="announce-bar">Az első leleted elemzése ingyenes · Automatikus TAJ- és névtörléssel</div>
 
-  <main class="shell">
-    <!-- FRIENDLY HERO ONBOARDING (auto-hides once logged in) -->
-    <section class="hero" id="heroOnboarding">
-      <div class="hero-copy">
-        <div class="hero-badge">
-          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-            <defs>
-              <linearGradient id="gemSparkHero" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#4285F4"/>
-                <stop offset="50%" stop-color="#0c7269"/>
-                <stop offset="100%" stop-color="#7c3aed"/>
-              </linearGradient>
-            </defs>
-            <path fill="url(#gemSparkHero)" d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z"/>
-          </svg>
-          Built on MedGemma 2 (26B · Gemma 4) · 100% Magyarul · Automata TAJ-védelem
+    <section class="landing-hero">
+      <div class="hero-inner">
+        <header class="glass-nav">
+          <a class="wordmark" href="#top">lelet<span>értő</span></a>
+          <nav class="nav-links" aria-label="Főmenü">
+            <a href="#hogyan-mukodik">Hogyan működik</a>
+            <a href="#mintalelet">Mintalelet</a>
+            <a href="#arak">Árak</a>
+            <a href="#gyik">GYIK</a>
+            <a href="#rolunk">Rólunk</a>
+          </nav>
+          <div class="nav-right">
+            <button class="nav-login-btn" id="landLoginBtn" type="button">Belépés</button>
+            <button class="btn-cream" id="landUploadBtn" type="button">Leletem feltöltése</button>
+          </div>
+        </header>
+
+        <div class="hero-main">
+          <div class="hero-left">
+            <div class="glass-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gemSparkLand" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8ab4f8"/>
+                    <stop offset="50%" stop-color="#7dd3c8"/>
+                    <stop offset="100%" stop-color="#c4b5fd"/>
+                  </linearGradient>
+                </defs>
+                <path fill="url(#gemSparkLand)" d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z"/>
+              </svg>
+              Magyar orvosszakmai háttérrel · MedGemma 2 (26B)
+            </div>
+            <h1 class="hero-title">Értsd meg a leleted.</h1>
+            <p class="hero-sub">Bármelyik labor, bármelyik lelet. Töltsd fel, és perceken belül közérthető magyar magyarázatot kapsz.</p>
+            <div class="hero-cta-row">
+              <button class="btn-cream btn-cream-lg" id="heroStartBtn" type="button">Leletem feltöltése</button>
+              <button class="btn-glass" id="heroGoogleBtn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.7-5 6.8-5z"/></svg>
+                Belépés Google-fiókkal
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-pillars">
+            <div class="pillar">
+              <strong>Bármelyik labor</strong>
+              <span>Synlab, kórházi, EESZT</span>
+            </div>
+            <div class="pillar">
+              <strong>Percek alatt</strong>
+              <span>érthető magyarázat</span>
+            </div>
+            <div class="pillar">
+              <strong>Az adataid nálad</strong>
+              <span>EU-s szerveren tárolva</span>
+            </div>
+          </div>
         </div>
-        <h2>Értsd meg a laborleleted 10 másodperc alatt</h2>
-        <p>Töltsd fel a PDF laborleleted vagy másold be az értékeket — azonnal közérthető magyar magyarázatot és 5 okos kérdést kapsz az orvosodhoz.</p>
-        <div class="hero-steps">
-          <span class="step-pill"><span class="step-num">1</span> PDF vagy szöveg feltöltése</span>
-          <span class="step-pill"><span class="step-num">2</span> Automata adatvédelmi szűrés</span>
-          <span class="step-pill"><span class="step-num">3</span> Érthető összefoglaló &amp; trendek</span>
-        </div>
-      </div>
-      <div class="hero-cta">
-        <button class="btn-google" id="heroGoogleBtn" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.7-5 6.8-5z"/></svg>
-          Belépés Google-fiókkal
-        </button>
-        <button class="btn btn-secondary" id="heroDemoBtn" type="button">Kipróbálom fiók nélkül (1 kattintás)</button>
       </div>
     </section>
 
-    <div class="notice">
-      <span>
-        <strong>Biztonság:</strong> A rendszer küldés előtt <strong>automatikusan kitörli a TAJ-számot, nevet, e-mailt és telefonszámot</strong>.
-        Tájékoztató segédlet — nem helyettesíti az orvosi vizsgálatot.
-      </span>
-      <span id="userBanner" class="muted">Vendég mód — lépj be Google-fiókkal a leletek és trendek mentéséhez</span>
-    </div>
+    <section class="land-sec" id="hogyan-mukodik">
+      <div class="land-sec-head">
+        <span class="land-eyebrow">Hogyan működik</span>
+        <h2 class="land-h2">Három egyszerű lépés a nyugodt orvosi vizitig</h2>
+        <p class="land-lead">Nem kell orvosi szótárt bújnod: másodpercek alatt átlátod, mi van rendben, és mire kérdezz rá az orvosodnál.</p>
+      </div>
+      <div class="step-grid">
+        <div class="ed-card">
+          <div class="ed-num">1</div>
+          <h3>PDF vagy szöveg feltöltése</h3>
+          <p>Húzd be az EESZT-ből, Synlabból vagy bármely magyar laborból letöltött PDF leletedet, vagy másold be a sorokat.</p>
+        </div>
+        <div class="ed-card">
+          <div class="ed-num">2</div>
+          <h3>Automatikus TAJ- és névtörlés</h3>
+          <p>A rendszer még küldés előtt kitörli a nevedet, TAJ-számodat, e-mail címedet és telefonszámodat — csak a számsorok maradnak.</p>
+        </div>
+        <div class="ed-card">
+          <div class="ed-num">3</div>
+          <h3>Érthető összefoglaló &amp; 5 kérdés</h3>
+          <p>Kapsz egy tiszta táblázatot, közérthető magyar magyarázatot, hosszú távú trendgrafikont és 5 pontos kérdést az orvosodhoz.</p>
+        </div>
+      </div>
+    </section>
 
-    <!-- TAB 1: B2C LAB ANALYZER + PDF UPLOAD + PII SCRUB + TRENDS -->
-    <section class="panel active" id="tab-b2c">
-      <div class="split">
-        <div class="card">
-          <div class="card-head">
-            <h2>Vérkép / Laborlelet elemzése</h2>
-            <span class="muted">PDF vagy szöveg</span>
+    <section class="land-sec" id="mintalelet" style="padding-top:10px;">
+      <div class="sample-showcase">
+        <div>
+          <span class="land-eyebrow">Mintalelet előnézet</span>
+          <h2 class="land-h2">Így néz ki egy elemzett vérkép</h2>
+          <p class="land-lead" style="margin-bottom:18px;">Minden eltérő értéket LOINC-szabvány szerint jelölünk, mellé tesszük a validált klinikai számításokat (pl. eGFR vesefunkció), és közérthetően elmagyarázzuk az összefüggéseket.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="landSampleBtn" type="button">Mintalelet kipróbálása élőben</button>
+            <button class="btn btn-secondary" id="landB2bDemoBtn" type="button">Rendelői / Labor nézet</button>
           </div>
-          <div class="preset-strip">
-            <button class="preset-btn" data-lab-preset="metabolic">Minta: Vércukor + Vese</button>
-            <button class="preset-btn" data-lab-preset="thyroid">Minta: Pajzsmirigy + Vas</button>
-            <button class="preset-btn" data-lab-preset="inflam">Minta: Gyulladás + Máj</button>
+        </div>
+        <div class="ed-card" style="background:var(--bg);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>Vérkép összefoglaló</strong>
+            <span class="chip ok">TAJ törölve ✓</span>
           </div>
+          <table>
+            <thead><tr><th>Érték</th><th>Eredmény</th><th>Állapot</th></tr></thead>
+            <tbody>
+              <tr><td>Éhomi glükóz</td><td><strong>7.4</strong> mmol/L</td><td><span class="pill pill-high">H</span></td></tr>
+              <tr><td>HbA1c</td><td><strong>6.9</strong> %</td><td><span class="pill pill-high">H</span></td></tr>
+              <tr><td>Szérum kreatinin</td><td><strong>112</strong> µmol/L</td><td><span class="pill pill-borderline">Határ</span></td></tr>
+              <tr><td>Kálium (K+)</td><td><strong>4.4</strong> mmol/L</td><td><span class="pill pill-normal">N</span></td></tr>
+            </tbody>
+          </table>
+          <div class="box patient" style="margin-top:12px;font-size:0.84rem;">
+            <strong>Orvoshoz vitt kérdések:</strong> „Érdemes-e a 6.9%-os HbA1c miatt éhomi inzulin / HOMA-IR kontrollt kérni?”
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <label>1. PDF laborlelet feltöltése (ajánlott)</label>
-          <div class="dropzone" id="pdfDropZone">
-            <input id="pdfUpload" type="file" accept="application/pdf" />
-            <div class="dropzone-title">Kattints ide vagy húzd be a PDF leletet</div>
-            <div class="dropzone-sub">A nevedet és a TAJ-számodat feltöltéskor azonnal töröljük</div>
-          </div>
-          <div id="piiBanner" class="muted" style="margin-top:6px;"></div>
+    <section class="land-sec" id="arak" style="padding-top:10px;">
+      <div class="land-sec-head">
+        <span class="land-eyebrow">Árak</span>
+        <h2 class="land-h2">Átlátható csomagok magánszemélyeknek és rendelőknek</h2>
+        <p class="land-lead">Az első 3 lelet-elemzés teljesen ingyenes. Bármikor lemondható, automatikus magyar e-számlával.</p>
+      </div>
+      <div id="landingPlansGrid" class="grid-3"></div>
+    </section>
 
-          <div class="grid-2">
-            <div>
-              <label for="labProfile">Profil (pl. Saját, Anya, Páciens #1)</label>
-              <input id="labProfile" type="text" value="Saját profil" />
-            </div>
-            <div>
-              <label for="labDate">Vérvétel dátuma (trendhez)</label>
-              <input id="labDate" type="date" />
-            </div>
-          </div>
+    <section class="land-sec" id="gyik" style="padding-top:10px;">
+      <div class="land-sec-head">
+        <span class="land-eyebrow">Gyakori kérdések</span>
+        <h2 class="land-h2">Minden, amit érdemes tudni</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Biztonságban vannak a személyes egészségügyi adataim?</summary>
+          <p>Igen. A böngésző és az EU-s szerverünk küldés előtt automatikusan törli a nevet, TAJ-számot, e-mailt és telefonszámot. Minden adat EU-s szerveren tárolódik, és a fiókodban 1 kattintással véglegesen törölheted őket.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Helyettesíti ez az orvosi diagnózist?</summary>
+          <p>Nem. A LeletÉrtő tájékoztató és felkészítő segédlet: segít megérteni a rövidítéseket és felkészülni az orvosi konzultációra, de nem állít fel önálló orvosi diagnózist és nem ír fel kezelést.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Milyen laborok PDF leletét kezeli a rendszer?</summary>
+          <p>Bármely szöveges magyar vagy angol labor-PDF-et (EESZT, Synlab, Medicover, kórházi vagy háziorvosi lelet) beolvas, illetve kézzel is bemásolhatod az értékeket.</p>
+        </details>
+      </div>
+    </section>
 
-          <div class="grid-2">
-            <div>
-              <label for="labAge">Életkor (év)</label>
-              <input id="labAge" type="number" min="1" max="120" value="54" />
-            </div>
-            <div>
-              <label for="labSex">Nem</label>
-              <select id="labSex">
-                <option value="female">Nő</option>
-                <option value="male">Férfi</option>
-              </select>
-            </div>
-          </div>
+    <section class="land-sec" id="rolunk" style="padding-top:0;">
+      <div class="ed-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+        <div style="max-width:720px;">
+          <span class="land-eyebrow">Rólunk &amp; Technológia</span>
+          <h3 style="font-size:1.15rem;margin-bottom:6px;">Built on MedGemma 2 (26B MoE · Gemma 4)</h3>
+          <p class="muted" style="margin:0;">A LeletÉrtő (leleterto.hu) a Google nyílt orvosi AI modelljére (MedGemma 2) és determinisztikus, auditált magyar klinikai képletekre épül, szigorú EU GDPR adatvédelemmel.</p>
+        </div>
+        <button class="btn btn-primary" id="landFooterCta" type="button">Kipróbálom ingyen</button>
+      </div>
+    </section>
+  </div>
 
-          <label for="labText">Labor sorok (nyugodtan próbáld ki TAJ-számmal / névvel — kiszűrjük!)</label>
-          <textarea id="labText" rows="8">Név: Kovács János
+  <!-- ==================== 2. INTERNAL WORKSPACE UI/UX (Post-Login / Active App) ==================== -->
+  <div class="app-shell" id="appWorkspace">
+    <header class="app-topbar">
+      <div class="app-brand">
+        <div class="app-mark">LÉ</div>
+        <div>
+          <div class="app-wordmark">lelet<span>értő</span></div>
+          <div class="app-sub">Magyar Vérkép &amp; Praxis Munkaterület · EU</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="chip primary" id="quotaChip">Vendég mód</span>
+        <span class="chip accent" id="medgemmaChip">AI Motor: ...</span>
+        <button class="btn btn-secondary btn-sm" id="backToLandingBtn" type="button">Főoldal</button>
+        <button class="btn btn-secondary btn-sm" id="demoB2cBtn" type="button">B2C Demo</button>
+        <button class="btn btn-secondary btn-sm" id="demoB2bBtn" type="button">Labor Demo</button>
+        <button class="btn btn-primary btn-sm" id="authBtn" type="button">Belépés / Google</button>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <aside class="sidebar" aria-label="Munkafelületek">
+        <div class="side-label">Páciens &amp; Család</div>
+        <button class="nav-btn active" data-tab="b2c" type="button">🩺 Vérkép &amp; Trendek</button>
+
+        <div class="side-label">Labor &amp; Orvos (B2B)</div>
+        <button class="nav-btn" data-tab="b2b" type="button">🏥 Labor &amp; A4 PDF</button>
+        <button class="nav-btn" data-tab="gp" type="button">📋 Orvosi SOAP &amp; FHIR</button>
+        <button class="nav-btn" data-tab="vision" type="button">🔬 Kép &amp; Kalkulátorok</button>
+
+        <div class="side-label">Fiók &amp; Rendszer</div>
+        <button class="nav-btn" data-tab="billing" type="button">💳 Csomagok &amp; GDPR</button>
+
+        <div class="side-footer">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+              <defs><linearGradient id="gemSparkSide" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#256e75"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+              <path fill="url(#gemSparkSide)" d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z"/>
+            </svg>
+            <strong>MedGemma 2 (26B)</strong>
+          </span>
+          <span>Dupla TAJ/PII-törlés aktív</span>
+        </div>
+      </aside>
+
+      <main style="min-width:0;">
+        <div class="notice">
+          <span>
+            <strong>Adatvédelem:</strong> A böngésző és a szerver <strong>automatikusan törli a TAJ-számot, nevet és elérhetőséget</strong>. Tájékoztató segédlet — nem önálló orvosi diagnózis.
+          </span>
+          <span id="userBanner" class="muted">Vendég mód — lépj be Google-fiókkal a mentéshez</span>
+        </div>
+
+        <!-- TAB 1: B2C LAB ANALYZER + PDF UPLOAD + PII SCRUB + TRENDS -->
+        <section class="panel active" id="tab-b2c">
+          <div class="split">
+            <div class="card">
+              <div class="card-head">
+                <h2>Vérkép / Laborlelet elemzése</h2>
+                <span class="muted">PDF vagy szöveg</span>
+              </div>
+              <div class="preset-strip">
+                <button class="preset-btn" data-lab-preset="metabolic" type="button">Minta: Vércukor + Vese</button>
+                <button class="preset-btn" data-lab-preset="thyroid" type="button">Minta: Pajzsmirigy + Vas</button>
+                <button class="preset-btn" data-lab-preset="inflam" type="button">Minta: Gyulladás + Máj</button>
+              </div>
+
+              <label>1. PDF laborlelet feltöltése (ajánlott)</label>
+              <div class="dropzone" id="pdfDropZone">
+                <input id="pdfUpload" type="file" accept="application/pdf" />
+                <div class="dropzone-title">Kattints ide vagy húzd be a PDF leletet</div>
+                <div class="dropzone-sub">A nevedet és a TAJ-számodat feltöltéskor azonnal töröljük</div>
+              </div>
+              <div id="piiBanner" class="muted" style="margin-top:6px;"></div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="labProfile">Profil (pl. Saját, Anya)</label>
+                  <input id="labProfile" type="text" value="Saját profil" />
+                </div>
+                <div>
+                  <label for="labDate">Vérvétel dátuma</label>
+                  <input id="labDate" type="date" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="labAge">Életkor (év)</label>
+                  <input id="labAge" type="number" min="1" max="120" value="54" />
+                </div>
+                <div>
+                  <label for="labSex">Nem</label>
+                  <select id="labSex">
+                    <option value="female">Nő</option>
+                    <option value="male">Férfi</option>
+                  </select>
+                </div>
+              </div>
+
+              <label for="labText">Labor sorok (TAJ-számmal / névvel is tesztelheted — kiszűrjük!)</label>
+              <textarea id="labText" rows="8">Név: Kovács János
 TAJ: 123-456-789
 Éhomi glükóz: 7.4 mmol/L
 HbA1c: 6.9 %
@@ -359,277 +653,262 @@ Triglicerid: 2.3 mmol/L
 CRP: 4.8 mg/L
 Kálium: 4.4 mmol/L</textarea>
 
-          <label for="labContext">Rövid megjegyzés (pl. fáradékonyság, kontroll)</label>
-          <input id="labContext" type="text" value="Éves kontroll, fáradékonyság" />
+              <label for="labContext">Rövid megjegyzés (pl. fáradékonyság, kontroll)</label>
+              <input id="labContext" type="text" value="Éves kontroll, fáradékonyság" />
 
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="scrubNowBtn">PII-szűrő előnézet</button>
-            <button class="btn btn-primary" id="runLabBtn">Érthető elemzés indítása</button>
-          </div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:16px;">
-          <div class="card">
-            <div class="card-head">
-              <h2>Érthető Lelet &amp; 5 kérdés az orvosomhoz</h2>
-              <span class="muted" id="labMeta">Futtasd az elemzést bal oldalon</span>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="scrubNowBtn" type="button">PII-szűrő előnézet</button>
+                <button class="btn btn-primary" id="runLabBtn" type="button">Érthető elemzés indítása</button>
+              </div>
             </div>
-            <div id="labOutput" class="muted">Válassz egy tesztmintát vagy tölts fel PDF laborleletet az azonnali elemzéshez.</div>
-          </div>
 
-          <div class="card">
-            <div class="card-head">
-              <h2>Hosszú távú vérkép trendgrafikon (Retention motor)</h2>
-              <button class="btn btn-secondary btn-sm" id="refreshTrendsBtn">Trendek frissítése</button>
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="card">
+                <div class="card-head">
+                  <h2>Érthető Lelet &amp; 5 kérdés az orvosomhoz</h2>
+                  <span class="muted" id="labMeta">Futtasd az elemzést bal oldalon</span>
+                </div>
+                <div id="labOutput" class="muted">Válassz egy tesztmintát vagy tölts fel PDF laborleletet az azonnali elemzéshez.</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>Hosszú távú vérkép trendgrafikon</h2>
+                  <button class="btn btn-secondary btn-sm" id="refreshTrendsBtn" type="button">Trendek frissítése</button>
+                </div>
+                <div id="trendsOutput" class="muted">Lépj be a <strong>Google</strong> vagy <strong>B2C Demo</strong> gombbal a többhónapos grafikonok megtekintéséhez.</div>
+              </div>
             </div>
-            <div id="trendsOutput" class="muted">Lépj be a <strong>B2C Demo</strong> gombbal (vagy saját fiókkal) a többhónapos grafikonok megtekintéséhez.</div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- TAB 2: B2B LABOR OKOSLELET, BRANDING & APPROVAL -->
-    <section class="panel" id="tab-b2b">
-      <div class="split">
-        <div class="card">
-          <div class="card-head">
-            <h2>White-Label Labor / Rendelő Branding</h2>
-            <span class="muted">Saját logós A4 PDF Okoslelet</span>
-          </div>
-          <p class="muted">A beállított név, logó és szakorvosi lábléc automatikusan megjelenik minden kinyomtatott vagy PDF-be mentett Okoslelet tetején.</p>
-          <label for="orgName">Labor / Rendelő neve</label>
-          <input id="orgName" type="text" placeholder="pl. Duna-Med Diagnosztikai Vérvételi Pont" />
-          <label for="orgSub">Alcím / Cím / Elérhetőség</label>
-          <input id="orgSub" type="text" placeholder="pl. Budapest, Fő u. 12. · info@dunamed.hu" />
-          <label for="orgLogoFile">Logó feltöltése (PNG / JPG)</label>
-          <input id="orgLogoFile" type="file" accept="image/*" />
-          <div id="orgLogoPreview" style="margin-top:8px;"></div>
-          <label for="orgFooter">Egyedi szakorvosi lábléc</label>
-          <textarea id="orgFooter" rows="3" placeholder="Ez a tájékoztató melléklet a laborlelet kiegészítése..."></textarea>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="saveBrandingBtn">Branding mentése</button>
-          </div>
-          <div id="brandingStatus" class="muted" style="margin-top:8px;"></div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:16px;">
-          <div class="card">
-            <div class="card-head">
-              <h2>Mentett leletek, Orvosi jóváhagyás &amp; PDF Export</h2>
-              <button class="btn btn-secondary btn-sm" id="refreshReportsBtn">Lista frissítése</button>
+        <!-- TAB 2: B2B LABOR OKOSLELET, BRANDING & APPROVAL -->
+        <section class="panel" id="tab-b2b">
+          <div class="split">
+            <div class="card">
+              <div class="card-head">
+                <h2>White-Label Labor / Rendelő Branding</h2>
+                <span class="muted">Saját logós A4 PDF Okoslelet</span>
+              </div>
+              <p class="muted">A beállított név, logó és szakorvosi lábléc automatikusan megjelenik minden kinyomtatott vagy PDF-be mentett Okoslelet tetején.</p>
+              <label for="orgName">Labor / Rendelő neve</label>
+              <input id="orgName" type="text" placeholder="pl. Duna-Med Diagnosztikai Vérvételi Pont" />
+              <label for="orgSub">Alcím / Cím / Elérhetőség</label>
+              <input id="orgSub" type="text" placeholder="pl. Budapest, Fő u. 12. · info@dunamed.hu" />
+              <label for="orgLogoFile">Logó feltöltése (PNG / JPG)</label>
+              <input id="orgLogoFile" type="file" accept="image/*" />
+              <div id="orgLogoPreview" style="margin-top:8px;"></div>
+              <label for="orgFooter">Egyedi szakorvosi lábléc</label>
+              <textarea id="orgFooter" rows="3" placeholder="Ez a tájékoztató melléklet a laborlelet kiegészítése..."></textarea>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="saveBrandingBtn" type="button">Branding mentése</button>
+              </div>
+              <div id="brandingStatus" class="muted" style="margin-top:8px;"></div>
             </div>
-            <div id="reportsList" class="muted">Lépj be a <strong>B2B Labor Demo</strong> vagy <strong>B2C Demo</strong> fiókba a mentett leletek kezeléséhez.</div>
-          </div>
 
-          <div class="card">
-            <div class="card-head">
-              <h2>Klinikai &amp; GDPR Audit Napló</h2>
-              <span class="muted">EU AI Act / MDR nyomon követhetőség</span>
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="card">
+                <div class="card-head">
+                  <h2>Mentett leletek, Orvosi jóváhagyás &amp; PDF Export</h2>
+                  <button class="btn btn-secondary btn-sm" id="refreshReportsBtn" type="button">Lista frissítése</button>
+                </div>
+                <div id="reportsList" class="muted">Lépj be a mentett leletek kezeléséhez.</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>Klinikai &amp; GDPR Audit Napló</h2>
+                  <span class="muted">EU AI Act / MDR nyomon követhetőség</span>
+                </div>
+                <div id="auditList" class="muted">Bejelentkezés után itt jelennek meg az időbélyegzett jóváhagyási és adatkezelési események.</div>
+              </div>
             </div>
-            <div id="auditList" class="muted">Bejelentkezés után itt jelennek meg az időbélyegzett jóváhagyási és adatkezelési események.</div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- TAB 3: GP SOAP, BNO-10 & FHIR -->
-    <section class="panel" id="tab-gp">
-      <div class="split">
-        <div class="card">
-          <div class="card-head">
-            <h2>Háziorvosi / Magánorvosi SOAP &amp; BNO-10</h2>
-            <span class="muted">1 kattintásos másolás MedMax / NetDoktor-ba</span>
+        <!-- TAB 3: GP SOAP, BNO-10 & FHIR -->
+        <section class="panel" id="tab-gp">
+          <div class="split">
+            <div class="card">
+              <div class="card-head">
+                <h2>Háziorvosi / Magánorvosi SOAP &amp; BNO-10</h2>
+                <span class="muted">1 kattintásos másolás MedMax / NetDoktor-ba</span>
+              </div>
+              <div class="preset-strip">
+                <button class="preset-btn" data-gp-preset="dm" type="button">Diabetes + vesekontroll</button>
+                <button class="preset-btn" data-gp-preset="chest" type="button">Hipertónia + mellkasi panasz</button>
+                <button class="preset-btn" data-gp-preset="uri" type="button">Akut légúti + CRP</button>
+              </div>
+              <label for="gpPatient">Pseudonim azonosító (GDPR)</label>
+              <input id="gpPatient" type="text" value="Páciens #2026-041 (58é férfi)" />
+              <label for="gpNote">Diktált vagy gyorsan beírt konzultációs jegyzet</label>
+              <textarea id="gpNote" rows="8">58 éves férfi kontroll vizsgálatra érkezett, ismert 2-es típusú diabetes és hypertonia miatt. Reggeli vércukrai 7.8-8.6 mmol/L között mozognak, enyhe fáradékonyságot panaszol. RR: 146/88 Hgmm, pulzus 76/min. Szedi: Metformin 2x1000 mg, Ramipril 5 mg. Labor: Glükóz: 8.2 mmol/L, HbA1c: 7.4 %, Kreatinin: 118 umol/L, LDL: 3.4 mmol/L.</textarea>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="gpThinking" checked style="width:auto;" />
+                Thinking Mode megjelenítése (MedGemma 2 érvelés)
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="runSoapBtn" type="button">SOAP + BNO + FHIR generálása</button>
+                <button class="btn btn-secondary" id="copySoapBtn" type="button" disabled>Másolás MedMax/NetDoktor-ba</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Strukturált kórlap &amp; HL7 FHIR R4</h2>
+                <span class="muted" id="gpMeta">Készen áll</span>
+              </div>
+              <div id="gpOutput" class="muted">Kattints a generálás gombra bal oldalon.</div>
+            </div>
           </div>
-          <div class="preset-strip">
-            <button class="preset-btn" data-gp-preset="dm">Diabetes + vesekontroll</button>
-            <button class="preset-btn" data-gp-preset="chest">Hipertónia + mellkasi panasz</button>
-            <button class="preset-btn" data-gp-preset="uri">Akut légúti + CRP</button>
-          </div>
-          <label for="gpPatient">Pseudonim azonosító (GDPR)</label>
-          <input id="gpPatient" type="text" value="Páciens #2026-041 (58é férfi)" />
-          <label for="gpNote">Diktált vagy gyorsan beírt konzultációs jegyzet</label>
-          <textarea id="gpNote" rows="8">58 éves férfi kontroll vizsgálatra érkezett, ismert 2-es típusú diabetes és hypertonia miatt. Reggeli vércukrai 7.8-8.6 mmol/L között mozognak, enyhe fáradékonyságot panaszol. RR: 146/88 Hgmm, pulzus 76/min. Szedi: Metformin 2x1000 mg, Ramipril 5 mg. Labor: Glükóz: 8.2 mmol/L, HbA1c: 7.4 %, Kreatinin: 118 umol/L, LDL: 3.4 mmol/L.</textarea>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-            <input type="checkbox" id="gpThinking" checked style="width:auto;" />
-            Thinking Mode megjelenítése (MedGemma 2 érvelés)
-          </label>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="runSoapBtn">SOAP + BNO + FHIR generálása</button>
-            <button class="btn btn-secondary" id="copySoapBtn" disabled>Másolás MedMax/NetDoktor-ba</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <h2>Strukturált kórlap &amp; HL7 FHIR R4</h2>
-            <span class="muted" id="gpMeta">Készen áll</span>
-          </div>
-          <div id="gpOutput" class="muted">Kattints a generálás gombra bal oldalon.</div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- TAB 4: VISION, CALCULATORS & CELLGEMMA -->
-    <section class="panel" id="tab-vision">
-      <div class="grid-2" style="margin-bottom:18px;">
-        <div class="card">
-          <div class="card-head">
-            <h2>MedGemma 2 Vision Kép-előszűrés</h2>
-            <span class="muted">Kép → Szöveg sorrend</span>
-          </div>
-          <div class="preset-strip">
-            <button class="preset-btn" data-vis="ecg">Minta EKG</button>
-            <button class="preset-btn" data-vis="microscopy">Minta vérkenet</button>
-            <button class="preset-btn" data-vis="dermatology">Minta bőrlézió</button>
-          </div>
-          <label for="visModality">Modalitás</label>
-          <select id="visModality">
-            <option value="ecg">EKG ritmuscsík</option>
-            <option value="microscopy">Laboratóriumi kenet</option>
-            <option value="dermatology">Bőrgyógyászati fotó</option>
-            <option value="xray">Mellkas röntgen</option>
-          </select>
-          <label for="visFile">Saját kép feltöltése (PNG / JPG)</label>
-          <input id="visFile" type="file" accept="image/*" />
-          <div class="box" style="text-align:center;">
-            <canvas id="visCanvas" width="400" height="190" style="max-width:100%;border-radius:8px;border:1px solid var(--border);"></canvas>
-          </div>
-          <label for="visQ">Kérdés a modellhez</label>
-          <input id="visQ" type="text" value="Írd le strukturáltan a látható jellemzőket és a hiányzó klinikai adatokat!" />
-          <div class="btn-row">
-            <button class="btn btn-primary" id="runVisBtn">Vision előszűrés</button>
-          </div>
-          <div id="visOut" style="margin-top:10px;"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>Validált Klinikai Kalkulátorok</h2>
-            <span class="chip ok">Zero-Hallucination</span>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="calcSelect">Képlet</label>
-              <select id="calcSelect">
-                <option value="egfr">eGFR (CKD-EPI 2021)</option>
-                <option value="bmi">BMI (Testtömegindex)</option>
-                <option value="homa_ir">HOMA-IR</option>
-                <option value="corrected_calcium">Korrigált Kalcium</option>
-                <option value="cha2ds2_vasc">CHA₂DS₂-VASc</option>
+        <!-- TAB 4: VISION, CALCULATORS & CELLGEMMA -->
+        <section class="panel" id="tab-vision">
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-head">
+                <h2>MedGemma 2 Vision Kép-előszűrés</h2>
+                <span class="muted">Kép → Szöveg sorrend</span>
+              </div>
+              <div class="preset-strip">
+                <button class="preset-btn" data-vis="ecg" type="button">Minta EKG</button>
+                <button class="preset-btn" data-vis="microscopy" type="button">Minta vérkenet</button>
+                <button class="preset-btn" data-vis="dermatology" type="button">Minta bőrlézió</button>
+              </div>
+              <label for="visModality">Modalitás</label>
+              <select id="visModality">
+                <option value="ecg">EKG ritmuscsík</option>
+                <option value="microscopy">Laboratóriumi kenet</option>
+                <option value="dermatology">Bőrgyógyászati fotó</option>
+                <option value="xray">Mellkas röntgen</option>
               </select>
+              <label for="visFile">Saját kép feltöltése (PNG / JPG)</label>
+              <input id="visFile" type="file" accept="image/*" />
+              <div class="box" style="text-align:center;">
+                <canvas id="visCanvas" width="400" height="190" style="max-width:100%;border-radius:8px;border:1px solid var(--border);"></canvas>
+              </div>
+              <label for="visQ">Kérdés a modellhez</label>
+              <input id="visQ" type="text" value="Írd le strukturáltan a látható jellemzőket és a hiányzó klinikai adatokat!" />
+              <div class="btn-row">
+                <button class="btn btn-primary" id="runVisBtn" type="button">Vision előszűrés</button>
+              </div>
+              <div id="visOut" style="margin-top:10px;"></div>
             </div>
-            <div>
-              <label for="c1" id="c1Lbl">Kreatinin (µmol/L)</label>
-              <input id="c1" type="number" step="0.1" value="112" />
-            </div>
-            <div>
-              <label for="c2" id="c2Lbl">Életkor (év)</label>
-              <input id="c2" type="number" step="0.1" value="54" />
-            </div>
-            <div>
-              <label for="c3" id="c3Lbl">Nem (female / male)</label>
-              <input id="c3" type="text" value="female" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="runCalcBtn">Számítás</button>
-          </div>
-          <div id="calcOut" style="margin-top:10px;"></div>
 
-          <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;" />
-          <div class="card-head">
-            <h3>CellGemma-E4B Kutatói K+F Modul</h3>
-            <span class="muted">13 ExpressionDecoder</span>
+            <div class="card">
+              <div class="card-head">
+                <h2>Validált Klinikai Kalkulátorok</h2>
+                <span class="chip ok">Zero-Hallucination</span>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label for="calcSelect">Képlet</label>
+                  <select id="calcSelect">
+                    <option value="egfr">eGFR (CKD-EPI 2021)</option>
+                    <option value="bmi">BMI (Testtömegindex)</option>
+                    <option value="homa_ir">HOMA-IR</option>
+                    <option value="corrected_calcium">Korrigált Kalcium</option>
+                    <option value="cha2ds2_vasc">CHA₂DS₂-VASc</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="c1" id="c1Lbl">Kreatinin (µmol/L)</label>
+                  <input id="c1" type="number" step="0.1" value="112" />
+                </div>
+                <div>
+                  <label for="c2" id="c2Lbl">Életkor (év)</label>
+                  <input id="c2" type="number" step="0.1" value="54" />
+                </div>
+                <div>
+                  <label for="c3" id="c3Lbl">Nem (female / male)</label>
+                  <input id="c3" type="text" value="female" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="runCalcBtn" type="button">Számítás</button>
+              </div>
+              <div id="calcOut" style="margin-top:10px;"></div>
+
+              <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;" />
+              <div class="card-head">
+                <h3>CellGemma-E4B Kutatói K+F Modul</h3>
+                <span class="muted">13 ExpressionDecoder</span>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label for="cgDataset">Adathalmaz</label>
+                  <select id="cgDataset"></select>
+                </div>
+                <div>
+                  <label for="cgDrug">Gyógyszer</label>
+                  <input id="cgDrug" type="text" value="Panobinostat" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="runCgBtn" type="button">CellGemma predikció futtatása</button>
+              </div>
+              <div id="cgOut" style="margin-top:10px;"></div>
+            </div>
           </div>
+        </section>
+
+        <!-- TAB 5: BILLING, GDPR, ENGINE & ADMIN -->
+        <section class="panel" id="tab-billing">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-head">
+              <h2>Előfizetési Csomagok (B2C + B2B)</h2>
+              <span class="muted">Stripe + Billingo integrációra előkészítve</span>
+            </div>
+            <div id="plansGrid" class="grid-3"></div>
+          </div>
+
           <div class="grid-2">
-            <div>
-              <label for="cgDataset">Adathalmaz</label>
-              <select id="cgDataset"></select>
+            <div class="card">
+              <div class="card-head">
+                <h2>Üzemeltetői Statisztika</h2>
+                <button class="btn btn-secondary btn-sm" id="refreshAdminBtn" type="button">Frissítés</button>
+              </div>
+              <div id="adminMetrics" class="muted">Betöltés...</div>
+
+              <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+              <h3>GDPR Adatkezelés (Elfeledtetéshez való jog)</h3>
+              <p class="muted">Egyetlen kattintással véglegesen törölheted az összes mentett leletedet és mérési pontodat az adatbázisból.</p>
+              <button class="btn btn-danger btn-sm" id="gdprDeleteBtn" type="button">Minden mentett adatom törlése (GDPR)</button>
+              <div id="gdprStatus" class="muted" style="margin-top:6px;"></div>
             </div>
-            <div>
-              <label for="cgDrug">Gyógyszer</label>
-              <input id="cgDrug" type="text" value="Panobinostat" />
+
+            <div class="card">
+              <div class="card-head">
+                <h2>AI Motor Konfiguráció (EU GPU / Lokális)</h2>
+                <span class="muted">Ollama / LiteRT-LM / vLLM</span>
+              </div>
+              <label for="cfgMode">Futtatási mód</label>
+              <select id="cfgMode">
+                <option value="auto">Automatikus (Élő MedGemma 2 ha elérhető → Sandbox)</option>
+                <option value="live">Csak élő végpont</option>
+                <option value="sandbox">Sandbox / Demo mód</option>
+              </select>
+              <label for="cfgUrl">OpenAI-kompatibilis végpont URL</label>
+              <input id="cfgUrl" type="text" value="http://127.0.0.1:11434/v1" />
+              <label for="cfgModel">Modell azonosító</label>
+              <input id="cfgModel" type="text" value="google/medgemma-2-26B-A4B-it" />
+              <div class="btn-row">
+                <button class="btn btn-primary" id="probeEngineBtn" type="button">Kapcsolat ellenőrzése</button>
+              </div>
+              <pre id="enginePre">Ellenőrzés...</pre>
             </div>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="runCgBtn">CellGemma predikció futtatása</button>
-          </div>
-          <div id="cgOut" style="margin-top:10px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: BILLING, GDPR, ENGINE & ADMIN -->
-    <section class="panel" id="tab-billing">
-      <div class="card" style="margin-bottom:18px;">
-        <div class="card-head">
-          <h2>Előfizetési Csomagok (B2C + B2B — 1 kattintásos teszt váltás)</h2>
-          <span class="muted">Stripe / Barion + Billingo integrációra előkészítve</span>
-        </div>
-        <div id="plansGrid" class="grid-3"></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <h2>Üzemeltetői Admin Statisztika (Unit Economics)</h2>
-            <button class="btn btn-secondary btn-sm" id="refreshAdminBtn">Frissítés</button>
-          </div>
-          <div id="adminMetrics" class="muted">Betöltés...</div>
-
-          <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
-          <h3>GDPR Adatkezelés (Elfeledtetéshez való jog)</h3>
-          <p class="muted">Egyetlen kattintással véglegesen törölheted az összes mentett leletedet és mérési pontodat az adatbázisból.</p>
-          <button class="btn btn-danger btn-sm" id="gdprDeleteBtn">Minden mentett adatom törlése (GDPR)</button>
-          <div id="gdprStatus" class="muted" style="margin-top:6px;"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>AI Motor Konfiguráció (EU GPU / Lokális)</h2>
-            <span class="muted">Ollama / LiteRT-LM / vLLM</span>
-          </div>
-          <label for="cfgMode">Futtatási mód</label>
-          <select id="cfgMode">
-            <option value="auto">Automatikus (Élő MedGemma 2 ha elérhető → Sandbox)</option>
-            <option value="live">Csak élő végpont</option>
-            <option value="sandbox">Sandbox / Demo mód</option>
-          </select>
-          <label for="cfgUrl">OpenAI-kompatibilis végpont URL</label>
-          <input id="cfgUrl" type="text" value="http://127.0.0.1:11434/v1" />
-          <label for="cfgModel">Modell azonosító</label>
-          <input id="cfgModel" type="text" value="google/medgemma-2-26B-A4B-it" />
-          <div class="btn-row">
-            <button class="btn btn-primary" id="probeEngineBtn">Kapcsolat ellenőrzése</button>
-          </div>
-          <pre id="enginePre">Ellenőrzés...</pre>
-        </div>
-      </div>
-    </section>
-
-    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:0.79rem;color:var(--muted);">
-      <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <linearGradient id="gemSparkFoot" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#4285F4"/>
-              <stop offset="50%" stop-color="#0c7269"/>
-              <stop offset="100%" stop-color="#7c3aed"/>
-            </linearGradient>
-          </defs>
-          <path fill="url(#gemSparkFoot)" d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z"/>
-        </svg>
-        <strong>LeletÉrtő</strong> (leleterto.hu) · <strong>Built on MedGemma 2 (26B MoE · Gemma 4)</strong> · EU adatfeldolgozás
-      </span>
-      <span>Automatikus TAJ/PII-törlés · Tájékoztató &amp; dokumentációs segédlet (nem önálló orvosi diagnózis)</span>
-    </footer>
-  </main>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <!-- AUTH MODAL -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <div class="card-head">
         <h2 id="authModalTitle">Belépés a LeletÉrtőbe</h2>
-        <button class="btn btn-secondary btn-sm" id="closeAuthBtn">Bezárás</button>
+        <button class="btn btn-secondary btn-sm" id="closeAuthBtn" type="button">Bezárás</button>
       </div>
       <p class="muted" style="margin:0 0 12px;">Lépj be egyetlen kattintással Google-fiókkal, vagy add meg az e-mail címedet a leleteid és grafikonjaid mentéséhez.</p>
 
@@ -697,7 +976,21 @@ Kálium: 4.4 mmol/L</textarea>
       };
     }
 
-    // Client-side Hungarian PII scrubber (1st defense layer before network call)
+    function showWorkspace(tab = 'b2c') {
+      document.getElementById('landingView').classList.add('hidden');
+      document.getElementById('appWorkspace').classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function showLanding() {
+      document.getElementById('appWorkspace').classList.remove('active');
+      document.getElementById('landingView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // Client-side Hungarian PII scrubber
     function scrubClientPii(text) {
       let s = text, count = 0;
       const rules = [
@@ -714,12 +1007,19 @@ Kálium: 4.4 mmol/L</textarea>
 
     // Navigation
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      });
+      btn.addEventListener('click', () => showWorkspace(btn.dataset.tab));
+    });
+    document.getElementById('backToLandingBtn').addEventListener('click', showLanding);
+    document.getElementById('landUploadBtn').addEventListener('click', () => showWorkspace('b2c'));
+    document.getElementById('heroStartBtn').addEventListener('click', () => showWorkspace('b2c'));
+    document.getElementById('landFooterCta').addEventListener('click', () => showWorkspace('b2c'));
+    document.getElementById('landSampleBtn').addEventListener('click', () => {
+      showWorkspace('b2c');
+      document.getElementById('runLabBtn').click();
+    });
+    document.getElementById('landB2bDemoBtn').addEventListener('click', async () => {
+      await quickLogin('labor@praxis.hu', 'labor1234');
+      showWorkspace('b2b');
     });
 
     // Auth UI
@@ -728,14 +1028,12 @@ Kálium: 4.4 mmol/L</textarea>
       const banner = document.getElementById('userBanner');
       const authBtn = document.getElementById('authBtn');
       const logoutBtn = document.getElementById('logoutBtn');
-      const hero = document.getElementById('heroOnboarding');
 
       if (!state.user) {
         qChip.textContent = 'Vendég mód';
         banner.textContent = 'Vendég mód — lépj be Google-fiókkal a leletek és trendek mentéséhez';
         authBtn.textContent = 'Belépés / Google';
         logoutBtn.style.display = 'none';
-        if (hero) hero.style.display = 'flex';
         return;
       }
       const sub = state.user.subscription;
@@ -743,7 +1041,7 @@ Kálium: 4.4 mmol/L</textarea>
       banner.textContent = `Bejelentkezve: ${state.user.full_name} (${state.user.email})`;
       authBtn.textContent = state.user.full_name.split(' ')[0];
       logoutBtn.style.display = 'inline-flex';
-      if (hero) hero.style.display = 'none';
+      showWorkspace(state.user.role === 'b2b_clinician' ? 'b2b' : 'b2c');
 
       const org = state.user.organization;
       if (org) {
@@ -834,10 +1132,10 @@ Kálium: 4.4 mmol/L</textarea>
     }
 
     document.getElementById('demoB2cBtn').addEventListener('click', () => quickLogin('demo@lelet.hu', 'demo1234'));
-    document.getElementById('heroDemoBtn').addEventListener('click', () => quickLogin('demo@lelet.hu', 'demo1234'));
     document.getElementById('demoB2bBtn').addEventListener('click', () => quickLogin('labor@praxis.hu', 'labor1234'));
     document.getElementById('googleLoginBtn').addEventListener('click', startGoogleAuth);
     document.getElementById('heroGoogleBtn').addEventListener('click', startGoogleAuth);
+    document.getElementById('landLoginBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('open'));
     document.getElementById('authBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('open'));
     document.getElementById('closeAuthBtn').addEventListener('click', () => document.getElementById('authModal').classList.remove('open'));
     document.getElementById('authType').addEventListener('change', (e) => {
@@ -859,7 +1157,7 @@ Kálium: 4.4 mmol/L</textarea>
     });
     document.getElementById('logoutBtn').addEventListener('click', () => {
       state.token = ''; state.user = null; localStorage.removeItem('lelet_token');
-      syncUserUi(); document.getElementById('authModal').classList.remove('open');
+      syncUserUi(); showLanding(); document.getElementById('authModal').classList.remove('open');
     });
 
     document.getElementById('authSubmitBtn').addEventListener('click', async () => {
@@ -1023,7 +1321,7 @@ Kálium: 4.4 mmol/L</textarea>
       });
       const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
       return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:76px;">
-        <polyline fill="none" stroke="#0f766e" stroke-width="2.2" points="${poly}" />
+        <polyline fill="none" stroke="#256e75" stroke-width="2.2" points="${poly}" />
         ${coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.6" fill="${c.flag === 'N' ? '#15803d' : '#b91c1c'}"><title>${c.date}: ${c.value}</title></circle>`).join('')}
       </svg>`;
     }
@@ -1067,7 +1365,7 @@ Kálium: 4.4 mmol/L</textarea>
 
     document.getElementById('saveBrandingBtn').addEventListener('click', async () => {
       const st = document.getElementById('brandingStatus');
-      if (!state.token) { st.textContent = 'Először lépj be (pl. B2B Labor Demo)!'; return; }
+      if (!state.token) { st.textContent = 'Először lépj be (pl. Labor Demo)!'; return; }
       const r = await fetch('/api/org/branding', {
         method: 'PUT', headers: authHeaders(),
         body: JSON.stringify({
@@ -1282,26 +1580,31 @@ Kálium: 4.4 mmol/L</textarea>
       document.getElementById('cgOut').innerHTML = `<div class="box"><div class="box-tag">${esc(d.dataset_display)} · ${d.elapsed_ms} ms</div><div><strong>Fel:</strong> ${esc(up)}</div><div><strong>Le:</strong> ${esc(dn)}</div></div>`;
     });
 
-    // Billing plans, Admin metrics, GDPR delete, Engine probe
+    // Billing plans (rendered in both Landing #arak and Workspace #tab-billing)
     async function loadPlans() {
       const r = await fetch('/api/billing/plans');
       const d = await r.json();
       const cur = state.user ? state.user.subscription.tier : '';
-      document.getElementById('plansGrid').innerHTML = d.plans.map(p => `
+      const html = d.plans.map(p => `
         <div class="plan-card ${cur === p.id ? 'active-plan' : ''}">
           <div>
             <span class="chip ${p.segment === 'b2b' ? 'accent' : 'primary'}">${p.segment.toUpperCase()}</span>
-            <h3 style="margin-top:8px;">${esc(p.name)}</h3>
+            <h3 style="margin-top:10px;">${esc(p.name)}</h3>
             <div class="plan-price">${p.price_huf.toLocaleString('hu-HU')} Ft <span>/ ${esc(p.billing_cycle)}</span></div>
-            <ul style="margin:8px 0 0;padding-left:18px;font-size:0.8rem;color:var(--muted);">
+            <ul style="margin:10px 0 0;padding-left:18px;font-size:0.83rem;color:var(--muted);">
               ${p.features.map(f => `<li>${esc(f)}</li>`).join('')}
             </ul>
           </div>
           <button class="btn ${cur === p.id ? 'btn-secondary' : 'btn-primary'} btn-sm" data-plan="${esc(p.id)}" ${cur === p.id ? 'disabled' : ''}>
-            ${cur === p.id ? 'Aktív csomag' : 'Váltás erre (Teszt)'}
+            ${cur === p.id ? 'Aktív csomag' : 'Választás'}
           </button>
         </div>
       `).join('');
+
+      document.getElementById('plansGrid').innerHTML = html;
+      const landGrid = document.getElementById('landingPlansGrid');
+      if (landGrid) landGrid.innerHTML = html;
+
       document.querySelectorAll('[data-plan]').forEach(btn => btn.addEventListener('click', async () => {
         if (!state.token) { document.getElementById('authModal').classList.add('open'); return; }
         const r2 = await fetch('/api/billing/checkout', {

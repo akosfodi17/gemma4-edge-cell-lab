@@ -51,7 +51,7 @@ cellgemma-lab = "cellgemma_lab.cli:main"
 include = ["cellgemma_lab*"]
 
 [tool.setuptools.package-data]
-cellgemma_lab = ["static/*.html"]
+cellgemma_lab = ["static/*.html", "static/*.jpg", "static/*.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

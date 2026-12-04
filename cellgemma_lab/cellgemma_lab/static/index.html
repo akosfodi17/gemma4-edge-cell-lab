@@ -373,6 +373,79 @@
     .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--muted); font-size: 0.78rem; }
     .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .trend-card { background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+
+    /* Step badges & collapsible accordions */
+    .step-head { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: #fff;
+      display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; flex-shrink: 0;
+    }
+    .step-title { font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+    .adv-accordion {
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; margin-top: 12px;
+    }
+    .adv-accordion summary { cursor: pointer; font-weight: 600; font-size: 0.84rem; color: var(--teal); min-height: 28px; display: flex; align-items: center; justify-content: space-between; }
+    .adv-accordion[open] summary { margin-bottom: 10px; }
+
+    /* Profile Avatar & Progress */
+    .avatar-circle {
+      width: 52px; height: 52px; border-radius: 50%; background: var(--teal-soft); color: var(--teal);
+      border: 2px solid #b8dce0; display: grid; place-items: center; font-size: 1.15rem; font-weight: 800; flex-shrink: 0;
+    }
+    .quota-bar-bg { width: 100%; height: 10px; border-radius: 999px; background: var(--subtle); overflow: hidden; margin: 8px 0; }
+    .quota-bar-fill { height: 100%; background: var(--teal); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Accessibility & Focus */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--teal); outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+
+    /* Mobile Bottom Tab Bar & Responsive Refinements */
+    .mobile-bottom-nav { display: none; }
+    .mobile-b2b-strip { display: none; }
+    @media (max-width: 960px) {
+      html, body, .app-shell, main { overflow-x: hidden; max-width: 100%; }
+      .sidebar { display: none !important; }
+      .app-layout { padding: 12px 12px calc(86px + env(safe-area-inset-bottom)); }
+      .card { padding: 16px; }
+      .btn { min-height: 44px; }
+      input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+        font-size: 16px; min-height: 44px;
+      }
+      .mobile-bottom-nav {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mob-tab {
+        appearance: none; border: 0; background: transparent; color: var(--muted);
+        min-height: 48px; border-radius: 12px; font: inherit; font-size: 0.72rem; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+      }
+      .mob-tab .mob-ico { font-size: 1.15rem; line-height: 1; padding: 3px 12px; border-radius: 999px; }
+      .mob-tab.active { color: var(--teal); }
+      .mob-tab.active .mob-ico { background: var(--teal-soft); }
+      .mobile-b2b-strip.show {
+        display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px;
+      }
+    }
+    @media (max-width: 640px) {
+      .app-topbar { padding: 10px 14px; }
+      #demoB2cBtn, #demoB2bBtn, #medgemmaChip, #backToLandingBtn { display: none; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal { border-radius: 22px 22px 0 0; max-width: 100%; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); }
+      .lab-table thead { display: none; }
+      .lab-table, .lab-table tbody, .lab-table tr, .lab-table td { display: block; width: 100%; }
+      .lab-table tr { background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+      .lab-table td { border: 0; padding: 2px 0; }
+      .lab-table td.loinc-col { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -562,16 +635,17 @@
     </header>
 
     <div class="app-layout">
-      <aside class="sidebar" aria-label="Munkafelületek">
+      <aside class="sidebar" aria-label="Munkafelületek" role="tablist">
         <div class="side-label">Mindennapi használat</div>
-        <button class="nav-btn active" data-tab="b2c" type="button">🩺 Vérkép &amp; Trendek</button>
-        <button class="nav-btn" data-tab="photo" type="button">📷 Fotó &amp; Anyajegy</button>
-        <button class="nav-btn" data-tab="billing" type="button">💳 Csomagok &amp; GDPR</button>
+        <button class="nav-btn active" data-tab="b2c" type="button" role="tab" aria-selected="true">🩺 Vérkép &amp; Trendek</button>
+        <button class="nav-btn" data-tab="photo" type="button" role="tab" aria-selected="false">📷 Fotó &amp; Anyajegy</button>
+        <button class="nav-btn" data-tab="profile" type="button" role="tab" aria-selected="false">👤 Profil &amp; Család</button>
+        <button class="nav-btn" data-tab="billing" type="button" role="tab" aria-selected="false">💳 Csomagok &amp; GDPR</button>
 
         <div class="side-label b2b-only" style="display:none;">Orvos &amp; Labor (B2B)</div>
-        <button class="nav-btn b2b-only" data-tab="b2b" type="button" style="display:none;">🏥 Labor &amp; A4 PDF</button>
-        <button class="nav-btn b2b-only" data-tab="gp" type="button" style="display:none;">📋 Orvosi SOAP &amp; FHIR</button>
-        <button class="nav-btn b2b-only" data-tab="vision" type="button" style="display:none;">🔬 Kép &amp; Kalkulátorok</button>
+        <button class="nav-btn b2b-only" data-tab="b2b" type="button" role="tab" aria-selected="false" style="display:none;">🏥 Labor &amp; A4 PDF</button>
+        <button class="nav-btn b2b-only" data-tab="gp" type="button" role="tab" aria-selected="false" style="display:none;">📋 Orvosi SOAP &amp; FHIR</button>
+        <button class="nav-btn b2b-only" data-tab="vision" type="button" role="tab" aria-selected="false" style="display:none;">🔬 Kép &amp; Kalkulátorok</button>
 
         <div class="side-footer">
           <label style="display:flex;align-items:center;gap:8px;margin:0 0 6px;cursor:pointer;font-size:0.78rem;color:var(--ink);">
@@ -590,6 +664,12 @@
       </aside>
 
       <main style="min-width:0;">
+        <div class="mobile-b2b-strip" id="mobileB2bStrip">
+          <button class="preset-btn" data-tab="b2b" type="button">🏥 Labor PDF</button>
+          <button class="preset-btn" data-tab="gp" type="button">📋 Orvosi SOAP</button>
+          <button class="preset-btn" data-tab="vision" type="button">🔬 Kalkulátorok</button>
+        </div>
+
         <div class="notice">
           <span>
             <strong>Adatvédelem:</strong> A böngésző és a szerver <strong>automatikusan törli a TAJ-számot, nevet és elérhetőséget</strong>. Tájékoztató segédlet — nem önálló orvosi diagnózis.
@@ -602,50 +682,61 @@
           <div class="split">
             <div class="card">
               <div class="card-head">
-                <h2>Vérkép / Laborlelet elemzése</h2>
-                <span class="muted">PDF vagy szöveg</span>
-              </div>
-              <div class="preset-strip">
-                <button class="preset-btn" data-lab-preset="metabolic" type="button">Minta: Vércukor + Vese</button>
-                <button class="preset-btn" data-lab-preset="thyroid" type="button">Minta: Pajzsmirigy + Vas</button>
-                <button class="preset-btn" data-lab-preset="inflam" type="button">Minta: Gyulladás + Máj</button>
+                <h2 style="font-family:var(--serif);font-size:1.55rem;font-weight:400;">Vérkép elemzése</h2>
+                <span class="chip ok">TAJ-védelem aktív</span>
               </div>
 
-              <label>1. PDF laborlelet feltöltése (ajánlott)</label>
+              <div class="step-head" style="margin-top:4px;">
+                <span class="step-dot">1</span>
+                <span class="step-title">Töltsd fel a PDF leletet vagy válassz mintát</span>
+              </div>
               <div class="dropzone" id="pdfDropZone">
                 <input id="pdfUpload" type="file" accept="application/pdf" />
                 <div class="dropzone-title">Kattints ide vagy húzd be a PDF leletet</div>
                 <div class="dropzone-sub">A nevedet és a TAJ-számodat feltöltéskor azonnal töröljük</div>
               </div>
-              <div id="piiBanner" class="muted" style="margin-top:6px;"></div>
+              <div id="piiBanner" class="muted" aria-live="polite" style="margin-top:6px;"></div>
 
-              <div class="grid-2">
-                <div>
-                  <label for="labProfile">Profil (pl. Saját, Anya)</label>
-                  <input id="labProfile" type="text" value="Saját profil" />
-                </div>
-                <div>
-                  <label for="labDate">Vérvétel dátuma</label>
-                  <input id="labDate" type="date" />
-                </div>
+              <div class="preset-strip" style="margin-top:8px;">
+                <button class="preset-btn" data-lab-preset="metabolic" type="button">Minta: Vércukor + Vese</button>
+                <button class="preset-btn" data-lab-preset="thyroid" type="button">Minta: Pajzsmirigy + Vas</button>
+                <button class="preset-btn" data-lab-preset="inflam" type="button">Minta: Gyulladás + Máj</button>
               </div>
 
-              <div class="grid-2">
-                <div>
-                  <label for="labAge">Életkor (év)</label>
-                  <input id="labAge" type="number" min="1" max="120" value="54" />
-                </div>
-                <div>
-                  <label for="labSex">Nem</label>
-                  <select id="labSex">
-                    <option value="female">Nő</option>
-                    <option value="male">Férfi</option>
-                  </select>
-                </div>
+              <div class="step-head">
+                <span class="step-dot">2</span>
+                <span class="step-title">Kire vonatkozik? (opcionális)</span>
               </div>
+              <div id="b2cFamilyChips" class="preset-strip"></div>
+              <div id="labProfileSummary" class="muted" style="font-size:0.84rem;">Saját profil · 54 év · Nő</div>
 
-              <label for="labText">Labor sorok (TAJ-számmal / névvel is tesztelheted — kiszűrjük!)</label>
-              <textarea id="labText" rows="8">Név: Kovács János
+              <details class="adv-accordion" id="labMetaAccordion">
+                <summary>Alapadatok és szöveg szerkesztése ▾</summary>
+                <div class="grid-2">
+                  <div>
+                    <label for="labProfile">Profil (pl. Saját, Anya)</label>
+                    <input id="labProfile" type="text" value="Saját profil" />
+                  </div>
+                  <div>
+                    <label for="labDate">Vérvétel dátuma</label>
+                    <input id="labDate" type="date" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label for="labAge">Életkor (év)</label>
+                    <input id="labAge" type="number" min="1" max="120" value="54" />
+                  </div>
+                  <div>
+                    <label for="labSex">Nem</label>
+                    <select id="labSex">
+                      <option value="female">Nő</option>
+                      <option value="male">Férfi</option>
+                    </select>
+                  </div>
+                </div>
+                <label for="labText">Labor sorok (kézzel is beilleszthető)</label>
+                <textarea id="labText" rows="7">Név: Kovács János
 TAJ: 123-456-789
 Éhomi glükóz: 7.4 mmol/L
 HbA1c: 6.9 %
@@ -655,13 +746,19 @@ HDL-koleszterin: 1.15 mmol/L
 Triglicerid: 2.3 mmol/L
 CRP: 4.8 mg/L
 Kálium: 4.4 mmol/L</textarea>
+                <label for="labContext">Rövid megjegyzés (pl. fáradékonyság, kontroll)</label>
+                <input id="labContext" type="text" value="Éves kontroll, fáradékonyság" />
+                <div class="btn-row">
+                  <button class="btn btn-secondary btn-sm" id="scrubNowBtn" type="button">PII-szűrő előnézet</button>
+                </div>
+              </details>
 
-              <label for="labContext">Rövid megjegyzés (pl. fáradékonyság, kontroll)</label>
-              <input id="labContext" type="text" value="Éves kontroll, fáradékonyság" />
-
-              <div class="btn-row">
-                <button class="btn btn-secondary" id="scrubNowBtn" type="button">PII-szűrő előnézet</button>
-                <button class="btn btn-primary" id="runLabBtn" type="button">Érthető elemzés indítása</button>
+              <div class="step-head">
+                <span class="step-dot">3</span>
+                <span class="step-title">Közérthető elemzés indítása</span>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button class="btn btn-primary btn-lg" id="runLabBtn" type="button">Érthető elemzés indítása</button>
               </div>
             </div>
 
@@ -671,7 +768,7 @@ Kálium: 4.4 mmol/L</textarea>
                   <h2>Érthető Lelet &amp; 5 kérdés az orvosomhoz</h2>
                   <span class="muted" id="labMeta">Futtasd az elemzést bal oldalon</span>
                 </div>
-                <div id="labOutput" class="muted">Válassz egy tesztmintát vagy tölts fel PDF laborleletet az azonnali elemzéshez.</div>
+                <div id="labOutput" class="muted" aria-live="polite">Válassz egy tesztmintát vagy tölts fel PDF laborleletet az azonnali elemzéshez.</div>
               </div>
 
               <div class="card">
@@ -679,7 +776,7 @@ Kálium: 4.4 mmol/L</textarea>
                   <h2>Hosszú távú vérkép trendgrafikon</h2>
                   <button class="btn btn-secondary btn-sm" id="refreshTrendsBtn" type="button">Trendek frissítése</button>
                 </div>
-                <div id="trendsOutput" class="muted">Lépj be a <strong>Google</strong> vagy <strong>B2C Demo</strong> gombbal a többhónapos grafikonok megtekintéséhez.</div>
+                <div id="trendsOutput" class="muted" aria-live="polite">Lépj be a <strong>Google</strong> vagy <strong>B2C Demo</strong> gombbal a többhónapos grafikonok megtekintéséhez.</div>
               </div>
             </div>
           </div>
@@ -915,65 +1012,170 @@ Kálium: 4.4 mmol/L</textarea>
           </div>
         </section>
 
-        <!-- TAB 5: BILLING, GDPR, ENGINE & ADMIN -->
+        <!-- TAB 5: PROFILE & FAMILY -->
+        <section class="panel" id="tab-profile">
+          <div id="profileGuestCard" class="card" style="max-width:560px;margin:0 auto;text-align:center;">
+            <h2 style="font-family:var(--serif);font-size:1.7rem;font-weight:400;margin-bottom:8px;">Még nem léptél be</h2>
+            <p class="muted" style="margin:0 0 16px;">Lépj be 1 kattintással Google-fiókkal, hogy elmentsd a leleteidet, beállítsd a családi profilokat és lásd a trendgrafikonokat.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
+              <button class="btn-google" id="profGoogleBtn" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.7-5 6.8-5z"/></svg>
+                Folytatás Google-fiókkal
+              </button>
+              <button class="btn btn-primary" id="profLoginOpenBtn" type="button">Belépés e-mail címmel</button>
+              <button class="btn btn-secondary" id="profDemoBtn" type="button">Gyors próba (Demo fiók)</button>
+            </div>
+          </div>
+
+          <div id="profileAuthWrap" style="display:none;">
+            <div class="grid-2" style="margin-bottom:18px;">
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+                  <div class="avatar-circle" id="profAvatar">LÉ</div>
+                  <div style="min-width:0;">
+                    <h2 id="profHeaderName" style="font-family:var(--serif);font-size:1.55rem;font-weight:400;margin:0;">Felhasználó</h2>
+                    <div id="profHeaderEmail" class="muted"></div>
+                    <span class="chip primary" id="profProviderBadge" style="margin-top:4px;">Fiók</span>
+                  </div>
+                </div>
+                <label for="profName">Hogy szólíthatunk?</label>
+                <input id="profName" type="text" />
+                <div class="grid-2">
+                  <div>
+                    <label for="profAge">Alapértelmezett életkor</label>
+                    <input id="profAge" type="number" min="1" max="120" value="45" />
+                  </div>
+                  <div>
+                    <label for="profSex">Nem</label>
+                    <select id="profSex">
+                      <option value="female">Nő</option>
+                      <option value="male">Férfi</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="saveProfileBtn" type="button">Adatok mentése</button>
+                  <button class="btn btn-secondary" id="profLogoutBtn" type="button">Kijelentkezés</button>
+                </div>
+                <div id="profSaveStatus" class="muted" aria-live="polite" style="margin-top:8px;"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>Családi profilok (max. 4 fő)</h2>
+                  <span class="muted">1 kattintással választható</span>
+                </div>
+                <p class="muted" style="margin-top:0;">Add hozzá a családtagokat, hogy a vérkép elemzésnél ne kelljen újra beírni az adataikat.</p>
+                <div id="familyList" class="preset-strip" style="margin-bottom:10px;"></div>
+                <div class="grid-3">
+                  <input id="famLabel" type="text" placeholder="Név (pl. Anya)" />
+                  <input id="famAge" type="number" min="1" max="120" placeholder="Életkor" />
+                  <select id="famSex">
+                    <option value="female">Nő</option>
+                    <option value="male">Férfi</option>
+                  </select>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-secondary btn-sm" id="addFamilyBtn" type="button">+ Családtag hozzáadása</button>
+                </div>
+
+                <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong id="profPlanName">Ingyenes Próba</strong>
+                  <span id="profQuotaText" class="muted">3 / 3 maradt</span>
+                </div>
+                <div class="quota-bar-bg"><div class="quota-bar-fill" id="profQuotaBar" style="width:100%;"></div></div>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button class="btn btn-secondary btn-sm" id="profGoBillingBtn" type="button">Csomagok megtekintése</button>
+                </div>
+
+                <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+                <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-size:0.85rem;color:var(--ink);">
+                  <input type="checkbox" id="toggleB2bModeMobile" style="width:auto;" />
+                  Orvosi / Labor (B2B) nézet bekapcsolása
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: BILLING, GDPR, ENGINE & ADMIN -->
         <section class="panel" id="tab-billing">
           <div class="card" style="margin-bottom:18px;">
             <div class="card-head">
-              <h2>Előfizetési Csomagok (B2C + B2B)</h2>
-              <span class="muted">Stripe + Billingo integrációra előkészítve</span>
+              <h2 style="font-family:var(--serif);font-size:1.55rem;font-weight:400;">Előfizetési Csomagok</h2>
+              <span class="muted">Stripe + Billingo e-számlával</span>
             </div>
             <div id="plansGrid" class="grid-3"></div>
           </div>
 
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-head">
-                <h2>Üzemeltetői Statisztika</h2>
-                <button class="btn btn-secondary btn-sm" id="refreshAdminBtn" type="button">Frissítés</button>
-              </div>
-              <div id="adminMetrics" class="muted">Betöltés...</div>
-
-              <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
-              <h3>GDPR Adatkezelés (Elfeledtetéshez való jog)</h3>
-              <p class="muted">Egyetlen kattintással véglegesen törölheted az összes mentett leletedet és mérési pontodat az adatbázisból.</p>
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-head">
+              <h2>GDPR Adatvédelem (Elfeledtetéshez való jog)</h2>
+              <span class="chip ok">EU Szerver</span>
+            </div>
+            <p class="muted" style="margin-top:0;">Egyetlen kattintással véglegesen törölheted az összes mentett leletedet és mérési pontodat az adatbázisból.</p>
+            <div class="btn-row">
               <button class="btn btn-danger btn-sm" id="gdprDeleteBtn" type="button">Minden mentett adatom törlése (GDPR)</button>
-              <div id="gdprStatus" class="muted" style="margin-top:6px;"></div>
+              <button class="btn btn-secondary btn-sm" id="gdprAccountDeleteBtn" type="button">Teljes fiók törlése</button>
             </div>
-
-            <div class="card">
-              <div class="card-head">
-                <h2>AI Motor Konfiguráció (EU GPU / Lokális)</h2>
-                <span class="muted">Ollama / LiteRT-LM / vLLM</span>
-              </div>
-              <label for="cfgMode">Futtatási mód</label>
-              <select id="cfgMode">
-                <option value="auto">Automatikus (Élő MedGemma 2 ha elérhető → Sandbox)</option>
-                <option value="live">Csak élő végpont</option>
-                <option value="sandbox">Sandbox / Demo mód</option>
-              </select>
-              <label for="cfgUrl">OpenAI-kompatibilis végpont URL</label>
-              <input id="cfgUrl" type="text" value="http://127.0.0.1:11434/v1" />
-              <label for="cfgModel">Modell azonosító</label>
-              <input id="cfgModel" type="text" value="google/medgemma-2-26B-A4B-it" />
-              <div class="btn-row">
-                <button class="btn btn-primary" id="probeEngineBtn" type="button">Kapcsolat ellenőrzése</button>
-              </div>
-              <pre id="enginePre">Ellenőrzés...</pre>
-            </div>
+            <div id="gdprStatus" class="muted" aria-live="polite" style="margin-top:8px;"></div>
           </div>
+
+          <details class="adv-accordion">
+            <summary>Üzemeltetői és AI Motor beállítások (haladó) ▾</summary>
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="card">
+                <div class="card-head">
+                  <h3>Üzemeltetői Statisztika</h3>
+                  <button class="btn btn-secondary btn-sm" id="refreshAdminBtn" type="button">Frissítés</button>
+                </div>
+                <div id="adminMetrics" class="muted">Betöltés...</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>AI Motor Konfiguráció (EU GPU / Lokális)</h3>
+                  <span class="muted">Ollama / LiteRT-LM / vLLM</span>
+                </div>
+                <label for="cfgMode">Futtatási mód</label>
+                <select id="cfgMode">
+                  <option value="auto">Automatikus (Élő MedGemma 2 ha elérhető → Sandbox)</option>
+                  <option value="live">Csak élő végpont</option>
+                  <option value="sandbox">Sandbox / Demo mód</option>
+                </select>
+                <label for="cfgUrl">OpenAI-kompatibilis végpont URL</label>
+                <input id="cfgUrl" type="text" value="http://127.0.0.1:11434/v1" />
+                <label for="cfgModel">Modell azonosító</label>
+                <input id="cfgModel" type="text" value="google/medgemma-2-26B-A4B-it" />
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="probeEngineBtn" type="button">Kapcsolat ellenőrzése</button>
+                </div>
+                <pre id="enginePre">Ellenőrzés...</pre>
+              </div>
+            </div>
+          </details>
         </section>
       </main>
     </div>
+
+    <!-- MOBILE BOTTOM TAB BAR (<= 960px) -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobil navigáció">
+      <button class="mob-tab active" data-tab="b2c" type="button"><span class="mob-ico">🩺</span><span>Vérkép</span></button>
+      <button class="mob-tab" data-tab="photo" type="button"><span class="mob-ico">📷</span><span>Fotó</span></button>
+      <button class="mob-tab" data-tab="profile" type="button"><span class="mob-ico">👤</span><span>Profil</span></button>
+      <button class="mob-tab" data-tab="billing" type="button"><span class="mob-ico">💳</span><span>Csomag</span></button>
+    </nav>
   </div>
 
   <!-- AUTH MODAL -->
-  <div class="modal-backdrop" id="authModal">
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal">
       <div class="card-head">
-        <h2 id="authModalTitle">Belépés a LeletÉrtőbe</h2>
+        <h2 id="authModalTitle" style="font-family:var(--serif);font-size:1.55rem;font-weight:400;">Belépés a LeletÉrtőbe</h2>
         <button class="btn btn-secondary btn-sm" id="closeAuthBtn" type="button">Bezárás</button>
       </div>
-      <p class="muted" style="margin:0 0 12px;">Lépj be egyetlen kattintással Google-fiókkal, vagy add meg az e-mail címedet a leleteid és grafikonjaid mentéséhez.</p>
+      <p class="muted" style="margin:0 0 12px;">Lépj be egyetlen kattintással Google-fiókkal, vagy add meg az e-mail címedet a leleteid mentéséhez.</p>
 
       <button class="btn-google" id="googleLoginBtn" type="button">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.7-5 6.8-5z"/></svg>
@@ -989,21 +1191,26 @@ Kálium: 4.4 mmol/L</textarea>
       <div id="regOnlyFields" style="display:none;">
         <label for="authName">Hogy szólíthatunk? (Teljes név)</label>
         <input id="authName" type="text" placeholder="pl. Kovács Anna" />
-        <label for="authType">Mire használod a LeletÉrtőt?</label>
-        <select id="authType">
-          <option value="b2c">Magánszemélyként (saját / családi leletek)</option>
-          <option value="b2b">Labor / Orvosi rendelőként (saját logós PDF)</option>
-        </select>
-        <div id="authOrgWrap" style="display:none;">
-          <label for="authOrg">Labor / Rendelő neve</label>
-          <input id="authOrg" type="text" placeholder="pl. Budai Vérvételi Pont" />
+        <div style="margin-top:8px;">
+          <button class="preset-btn" id="toggleB2bRegBtn" type="button" style="font-size:0.74rem;">Orvosi rendelő / labor vagyok ▾</button>
+        </div>
+        <div id="b2bRegWrap" style="display:none;">
+          <label for="authType">Fiók típusa</label>
+          <select id="authType">
+            <option value="b2c">Magánszemélyként</option>
+            <option value="b2b">Labor / Orvosi rendelőként</option>
+          </select>
+          <div id="authOrgWrap" style="display:none;">
+            <label for="authOrg">Labor / Rendelő neve</label>
+            <input id="authOrg" type="text" placeholder="pl. Budai Vérvételi Pont" />
+          </div>
         </div>
       </div>
       <label for="authEmail">E-mail cím</label>
       <input id="authEmail" type="email" placeholder="pelda@gmail.com" />
       <label for="authPass">Jelszó</label>
       <input id="authPass" type="password" placeholder="Legalább 4 karakter" />
-      <div id="authErr" class="muted" style="color:var(--err);margin-top:8px;"></div>
+      <div id="authErr" class="muted" role="alert" aria-live="polite" style="color:var(--err);margin-top:8px;"></div>
       <div class="btn-row">
         <button class="btn btn-primary btn-lg" id="authSubmitBtn" type="button">Belépés</button>
         <button class="btn btn-secondary btn-lg" id="logoutBtn" type="button" style="display:none;">Kijelentkezés</button>
@@ -1042,7 +1249,12 @@ Kálium: 4.4 mmol/L</textarea>
     function showWorkspace(tab = 'b2c') {
       document.getElementById('landingView').classList.add('hidden');
       document.getElementById('appWorkspace').classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.mob-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -1069,7 +1281,7 @@ Kálium: 4.4 mmol/L</textarea>
     }
 
     // Navigation
-    document.querySelectorAll('.nav-btn').forEach(btn => {
+    document.querySelectorAll('.nav-btn, .mob-tab, #mobileB2bStrip [data-tab]').forEach(btn => {
       btn.addEventListener('click', () => showWorkspace(btn.dataset.tab));
     });
     document.getElementById('backToLandingBtn').addEventListener('click', showLanding);
@@ -1089,13 +1301,16 @@ Kálium: 4.4 mmol/L</textarea>
       document.querySelectorAll('.b2b-only').forEach(el => {
         el.style.display = enabled ? (el.classList.contains('nav-btn') ? 'flex' : 'block') : 'none';
       });
+      const strip = document.getElementById('mobileB2bStrip');
+      if (strip) strip.classList.toggle('show', !!enabled);
       const chk = document.getElementById('toggleB2bMode');
       if (chk) chk.checked = !!enabled;
+      const chkMob = document.getElementById('toggleB2bModeMobile');
+      if (chkMob) chkMob.checked = !!enabled;
     }
 
-    document.getElementById('toggleB2bMode').addEventListener('change', (e) => {
-      setB2bMode(e.target.checked);
-    });
+    document.getElementById('toggleB2bMode').addEventListener('change', (e) => setB2bMode(e.target.checked));
+    document.getElementById('toggleB2bModeMobile').addEventListener('change', (e) => setB2bMode(e.target.checked));
 
     // B2C Photo & Mole (ABCDE) / Paper Lab camera handler
     let photoDataUrl = '';
@@ -1156,26 +1371,113 @@ Kálium: 4.4 mmol/L</textarea>
       } finally { btn.disabled = false; }
     });
 
+    function updateLabProfileSummary() {
+      const p = document.getElementById('labProfile').value.trim() || 'Saját profil';
+      const a = document.getElementById('labAge').value || '45';
+      const s = document.getElementById('labSex').value === 'male' ? 'Férfi' : 'Nő';
+      const el = document.getElementById('labProfileSummary');
+      if (el) el.textContent = `${p} · ${a} év · ${s}`;
+    }
+    ['labProfile', 'labAge', 'labSex'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateLabProfileSummary);
+    });
+
+    function renderFamilyChips() {
+      const prof = (state.user && state.user.profile) || { default_age: 45, default_sex: 'female', family_profiles: [] };
+      const all = [
+        { id: 'self', label: 'Saját profil', age: prof.default_age || 45, sex: prof.default_sex || 'female' },
+        ...(prof.family_profiles || []),
+      ];
+      const b2cChips = document.getElementById('b2cFamilyChips');
+      if (b2cChips) {
+        const cur = document.getElementById('labProfile').value.trim() || 'Saját profil';
+        b2cChips.innerHTML = all.map(fp => `
+          <button class="preset-btn ${cur === fp.label ? 'active' : ''}" type="button" data-fp-label="${esc(fp.label)}" data-fp-age="${fp.age}" data-fp-sex="${esc(fp.sex)}">
+            ${esc(fp.label)} (${fp.age}é)
+          </button>
+        `).join('');
+        b2cChips.querySelectorAll('[data-fp-label]').forEach(btn => btn.addEventListener('click', () => {
+          document.getElementById('labProfile').value = btn.dataset.fpLabel;
+          document.getElementById('labAge').value = btn.dataset.fpAge;
+          document.getElementById('labSex').value = btn.dataset.fpSex;
+          updateLabProfileSummary();
+          renderFamilyChips();
+        }));
+      }
+      const famList = document.getElementById('familyList');
+      if (famList) {
+        const extra = prof.family_profiles || [];
+        famList.innerHTML = extra.length
+          ? extra.map((fp, idx) => `<span class="chip primary">${esc(fp.label)} (${fp.age}é, ${fp.sex === 'male' ? 'Férfi' : 'Nő'}) <button type="button" data-del-fam="${idx}" style="border:0;background:transparent;color:var(--err);cursor:pointer;font-weight:800;">×</button></span>`).join('')
+          : '<span class="muted">Még nincs hozzáadott családtag.</span>';
+        famList.querySelectorAll('[data-del-fam]').forEach(btn => btn.addEventListener('click', async () => {
+          const next = extra.filter((_, i) => i !== Number(btn.dataset.delFam));
+          await saveProfilePayload({ family_profiles: next });
+        }));
+      }
+    }
+
+    async function saveProfilePayload(payload) {
+      const st = document.getElementById('profSaveStatus');
+      const r = await fetch('/api/auth/me', { method: 'PATCH', headers: authHeaders(), body: JSON.stringify(payload) });
+      const d = await r.json();
+      if (!r.ok) {
+        if (st) st.innerHTML = `<span style="color:var(--err);">${esc(d.detail || 'Mentési hiba')}</span>`;
+        return;
+      }
+      state.user = d.user;
+      syncUserUi();
+      if (st) st.innerHTML = '<span style="color:var(--ok);font-weight:600;">✓ Profil adatok elmentve!</span>';
+    }
+
     // Auth UI
     function syncUserUi() {
       const qChip = document.getElementById('quotaChip');
       const banner = document.getElementById('userBanner');
       const authBtn = document.getElementById('authBtn');
       const logoutBtn = document.getElementById('logoutBtn');
+      const guestCard = document.getElementById('profileGuestCard');
+      const authWrap = document.getElementById('profileAuthWrap');
 
       if (!state.user) {
         qChip.textContent = 'Vendég mód';
         banner.textContent = 'Vendég mód — lépj be Google-fiókkal a leletek és trendek mentéséhez';
         authBtn.textContent = 'Belépés / Google';
         logoutBtn.style.display = 'none';
+        if (guestCard) guestCard.style.display = 'block';
+        if (authWrap) authWrap.style.display = 'none';
         setB2bMode(false);
+        renderFamilyChips();
+        updateLabProfileSummary();
         return;
       }
       const sub = state.user.subscription;
-      qChip.textContent = `${sub.plan_name} · ${sub.remaining}/${sub.monthly_quota} maradt`;
+      const prof = state.user.profile || { default_age: 45, default_sex: 'female', auth_provider: 'email', family_profiles: [] };
+      qChip.textContent = `${sub.remaining}/${sub.monthly_quota} maradt`;
       banner.textContent = `Bejelentkezve: ${state.user.full_name} (${state.user.email})`;
       authBtn.textContent = state.user.full_name.split(' ')[0];
       logoutBtn.style.display = 'inline-flex';
+      if (guestCard) guestCard.style.display = 'none';
+      if (authWrap) authWrap.style.display = 'block';
+
+      const initials = (state.user.full_name || 'LÉ').split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'LÉ';
+      document.getElementById('profAvatar').textContent = initials;
+      document.getElementById('profHeaderName').textContent = state.user.full_name;
+      document.getElementById('profHeaderEmail').textContent = state.user.email;
+      document.getElementById('profProviderBadge').textContent = prof.auth_provider === 'google' ? 'Google-fiókkal belépve' : 'E-mail fiók';
+      document.getElementById('profName').value = state.user.full_name || '';
+      document.getElementById('profAge').value = prof.default_age || 45;
+      document.getElementById('profSex').value = prof.default_sex || 'female';
+      document.getElementById('profPlanName').textContent = sub.plan_name;
+      document.getElementById('profQuotaText').textContent = `${sub.remaining} / ${sub.monthly_quota} maradt`;
+      const pct = sub.monthly_quota > 0 ? Math.min(100, Math.round((sub.remaining / sub.monthly_quota) * 100)) : 0;
+      document.getElementById('profQuotaBar').style.width = `${pct}%`;
+
+      document.getElementById('labAge').value = prof.default_age || 45;
+      document.getElementById('labSex').value = prof.default_sex || 'female';
+      renderFamilyChips();
+      updateLabProfileSummary();
+
       const isB2b = state.user.role === 'b2b_clinician' || state.user.role === 'org_admin';
       setB2bMode(isB2b);
       showWorkspace(isB2b ? 'b2b' : 'b2c');
@@ -1199,6 +1501,13 @@ Kálium: 4.4 mmol/L</textarea>
 
     async function handleOAuthCallback() {
       const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      if (hash.includes('error=') || search.includes('error=')) {
+        history.replaceState(null, '', window.location.pathname);
+        document.getElementById('authModal').classList.add('open');
+        document.getElementById('authErr').textContent = 'A Google-belépés megszakadt vagy jelenleg nem elérhető. Lépj be e-mail címmel!';
+        return false;
+      }
       if (!hash.includes('access_token=')) return false;
       const params = new URLSearchParams(hash.slice(1));
       const accessToken = params.get('access_token');
@@ -1218,7 +1527,14 @@ Kálium: 4.4 mmol/L</textarea>
           await Promise.all([loadTrends(), loadReports(), loadAudit(), loadPlans(), loadAdmin()]);
           return true;
         }
-      } catch (_) {}
+        const errData = await r.json().catch(() => ({}));
+        history.replaceState(null, '', window.location.pathname);
+        document.getElementById('authModal').classList.add('open');
+        document.getElementById('authErr').textContent = errData.detail || 'A Google-belépés jelenleg nem elérhető. Lépj be e-mail címmel!';
+      } catch (_) {
+        document.getElementById('authModal').classList.add('open');
+        document.getElementById('authErr').textContent = 'Hálózati hiba történt a belépéskor. Próbáld meg e-mail címmel!';
+      }
       return false;
     }
 
@@ -1230,13 +1546,15 @@ Kálium: 4.4 mmol/L</textarea>
         const cfg = await r.json();
         if (!cfg.google_oauth_enabled || !cfg.supabase_url) {
           document.getElementById('authModal').classList.add('open');
-          if (errEl) errEl.textContent = 'A Google belépéshez kapcsold be a Google Provider-t a Supabase Auth beállításokban, vagy lépj be e-maillel / Demo gombbal.';
+          if (errEl) errEl.textContent = 'A gyors Google-belépés jelenleg beállítás alatt áll. Add meg az e-mail címedet lentebb, vagy próbáld ki a Demo fiókot!';
+          const em = document.getElementById('authEmail');
+          if (em) em.focus();
           return;
         }
         const redirectTo = window.location.origin + '/';
         window.location.href = `${cfg.supabase_url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
       } catch (e) {
-        if (errEl) errEl.textContent = 'Nem sikerült elindítani a Google belépést.';
+        if (errEl) errEl.textContent = 'Nem sikerült elindítani a Google belépést. Próbáld meg e-mail címmel!';
       }
     }
 
@@ -1268,13 +1586,29 @@ Kálium: 4.4 mmol/L</textarea>
       await Promise.all([loadTrends(), loadReports(), loadAudit(), loadPlans(), loadAdmin()]);
     }
 
+    function openAuthModalOrProfile() {
+      if (state.user) { showWorkspace('profile'); return; }
+      document.getElementById('authModal').classList.add('open');
+    }
+
     document.getElementById('demoB2cBtn').addEventListener('click', () => quickLogin('demo@lelet.hu', 'demo1234'));
+    document.getElementById('profDemoBtn').addEventListener('click', () => quickLogin('demo@lelet.hu', 'demo1234'));
     document.getElementById('demoB2bBtn').addEventListener('click', () => quickLogin('labor@praxis.hu', 'labor1234'));
     document.getElementById('googleLoginBtn').addEventListener('click', startGoogleAuth);
     document.getElementById('heroGoogleBtn').addEventListener('click', startGoogleAuth);
+    document.getElementById('profGoogleBtn').addEventListener('click', startGoogleAuth);
     document.getElementById('landLoginBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('open'));
-    document.getElementById('authBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('open'));
+    document.getElementById('profLoginOpenBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('open'));
+    document.getElementById('authBtn').addEventListener('click', openAuthModalOrProfile);
     document.getElementById('closeAuthBtn').addEventListener('click', () => document.getElementById('authModal').classList.remove('open'));
+    document.getElementById('profGoBillingBtn').addEventListener('click', () => showWorkspace('billing'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') document.getElementById('authModal').classList.remove('open');
+    });
+    document.getElementById('toggleB2bRegBtn').addEventListener('click', () => {
+      const w = document.getElementById('b2bRegWrap');
+      w.style.display = w.style.display === 'none' ? 'block' : 'none';
+    });
     document.getElementById('authType').addEventListener('change', (e) => {
       document.getElementById('authOrgWrap').style.display = e.target.value === 'b2b' ? 'block' : 'none';
     });
@@ -1292,9 +1626,34 @@ Kálium: 4.4 mmol/L</textarea>
       document.getElementById('regOnlyFields').style.display = 'block';
       document.getElementById('authSubmitBtn').textContent = 'Ingyenes fiók létrehozása';
     });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
+    function doLogout() {
       state.token = ''; state.user = null; localStorage.removeItem('lelet_token');
       syncUserUi(); showLanding(); document.getElementById('authModal').classList.remove('open');
+    }
+    document.getElementById('logoutBtn').addEventListener('click', doLogout);
+    document.getElementById('profLogoutBtn').addEventListener('click', doLogout);
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      await saveProfilePayload({
+        full_name: document.getElementById('profName').value.trim(),
+        default_age: Number(document.getElementById('profAge').value || 45),
+        default_sex: document.getElementById('profSex').value,
+      });
+    });
+
+    document.getElementById('addFamilyBtn').addEventListener('click', async () => {
+      const lbl = document.getElementById('famLabel').value.trim();
+      const age = Number(document.getElementById('famAge').value || 45);
+      const sex = document.getElementById('famSex').value;
+      if (!lbl) return;
+      const cur = (state.user && state.user.profile && state.user.profile.family_profiles) || [];
+      if (cur.length >= 4) {
+        document.getElementById('profSaveStatus').innerHTML = '<span style="color:var(--warn);">Legfeljebb 4 családtag adható hozzá.</span>';
+        return;
+      }
+      await saveProfilePayload({ family_profiles: [...cur, { label: lbl, age, sex }] });
+      document.getElementById('famLabel').value = '';
+      document.getElementById('famAge').value = '';
     });
 
     document.getElementById('authSubmitBtn').addEventListener('click', async () => {
@@ -1418,12 +1777,12 @@ Kálium: 4.4 mmol/L</textarea>
           </div>
           ${d.auto_calculators && d.auto_calculators.length ? `<div class="tag-row" style="margin-bottom:8px;">${d.auto_calculators.map(x => `<span class="tag">${esc(x.calculator)}: ${esc(x.value)} ${esc(x.unit)} (${esc(x.category)})</span>`).join('')}</div>` : ''}
           <div class="table-wrap">
-            <table>
-              <thead><tr><th>Paraméter</th><th>LOINC</th><th>Érték</th><th>Referencia</th><th>Jel</th></tr></thead>
+            <table class="lab-table">
+              <thead><tr><th>Paraméter</th><th class="loinc-col">LOINC</th><th>Érték</th><th>Referencia</th><th>Jel</th></tr></thead>
               <tbody>
                 ${d.observations.map(o => `<tr>
                   <td><strong>${esc(o.name)}</strong></td>
-                  <td style="font-family:var(--mono);font-size:0.74rem;color:var(--muted);">${esc(o.loinc)}</td>
+                  <td class="loinc-col" style="font-family:var(--mono);font-size:0.74rem;color:var(--muted);">${esc(o.loinc)}</td>
                   <td><strong>${esc(o.value)}</strong> ${esc(o.unit)}</td>
                   <td class="muted">${o.ref_low !== null ? `${o.ref_low} – ${o.ref_high}` : '—'}</td>
                   <td><span class="pill pill-${esc(o.status)}">${esc(o.flag)}</span></td>
@@ -1784,6 +2143,19 @@ Kálium: 4.4 mmol/L</textarea>
       const d = await r.json();
       st.innerHTML = `<span style="color:var(--ok);font-weight:600;">✓ Törölve: ${d.deleted_reports} riport, ${d.deleted_observations} mérési pont (auditálva).</span>`;
       await Promise.all([loadReports(), loadTrends(), loadAudit(), loadAdmin()]);
+    });
+
+    document.getElementById('gdprAccountDeleteBtn').addEventListener('click', async () => {
+      const st = document.getElementById('gdprStatus');
+      if (!state.token) { st.textContent = 'Bejelentkezés szükséges.'; return; }
+      if (!confirm('Biztosan véglegesen törlöd a teljes fiókodat és minden mentett leletedet? Ez nem vonható vissza.')) return;
+      const r = await fetch('/api/auth/me/data?delete_account=true', { method: 'DELETE', headers: authHeaders() });
+      if (r.ok) {
+        doLogout();
+      } else {
+        const d = await r.json().catch(() => ({}));
+        st.innerHTML = `<span style="color:var(--err);">${esc(d.detail || 'Törlési hiba')}</span>`;
+      }
     });
 
     async function probeEngine() {

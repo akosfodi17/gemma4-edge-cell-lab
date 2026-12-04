@@ -199,4 +199,43 @@ def test_auth_config_and_oauth_user_creation(tmp_path: Path, monkeypatch) -> Non
     second = store.authenticate_or_create_oauth(email="anna@gmail.com", full_name="Kovács Anna")
     assert first["user"]["id"] == second["user"]["id"]
     assert first["user"]["subscription"]["tier"] == "free"
+    assert first["user"]["profile"]["auth_provider"] == "google"
+
+
+def test_profile_update_family_profiles_and_account_deletion(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    reg = client.post(
+        "/api/auth/register",
+        json={"email": "profil-teszt@example.hu", "password": "secret123", "full_name": "Kiss Béla"},
+    )
+    assert reg.status_code == 200
+    token = reg.json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    upd = client.patch(
+        "/api/auth/me",
+        headers=headers,
+        json={
+            "full_name": "Dr. Kiss Béla",
+            "default_age": 62,
+            "default_sex": "male",
+            "family_profiles": [{"label": "Anya", "age": 84, "sex": "female"}],
+        },
+    )
+    assert upd.status_code == 200
+    u = upd.json()["user"]
+    assert u["full_name"] == "Dr. Kiss Béla"
+    assert u["profile"]["default_age"] == 62
+    assert u["profile"]["default_sex"] == "male"
+    assert len(u["profile"]["family_profiles"]) == 1
+    assert u["profile"]["family_profiles"][0]["label"] == "Anya"
+
+    # Full GDPR account deletion
+    dele = client.delete("/api/auth/me/data?delete_account=true", headers=headers)
+    assert dele.status_code == 200
+    assert dele.json()["account_deleted"] is True
+
+    me_after = client.get("/api/auth/me", headers=headers)
+    assert me_after.status_code == 401
+
 

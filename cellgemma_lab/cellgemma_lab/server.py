@@ -140,6 +140,13 @@ class SupabaseOAuthPayload(BaseModel):
     access_token: str = Field(..., min_length=10)
 
 
+class ProfileUpdatePayload(BaseModel):
+    full_name: str | None = None
+    default_age: int | None = Field(default=None, ge=1, le=120)
+    default_sex: str | None = None
+    family_profiles: list[dict[str, Any]] | None = None
+
+
 class CheckoutPayload(BaseModel):
     tier: str
 
@@ -417,6 +424,7 @@ def create_app(
             "google_oauth_enabled": enabled,
             "supabase_url": sb_url if enabled else "",
             "provider": "google",
+            "fallback_modes": ["email", "demo"],
         }
 
     @app.post("/api/auth/oauth/supabase")
@@ -476,10 +484,31 @@ def create_app(
     def auth_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
         return {"user": _require_user(authorization)}
 
-    @app.delete("/api/auth/me/data")
-    def auth_delete_data(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    @app.patch("/api/auth/me")
+    def auth_update_me(
+        payload: ProfileUpdatePayload,
+        authorization: str | None = Header(default=None),
+    ) -> dict[str, Any]:
         user = _require_user(authorization)
-        return saas.delete_user_data(user["id"], user["email"])
+        try:
+            updated = saas.update_user_profile(
+                user["id"],
+                full_name=payload.full_name,
+                default_age=payload.default_age,
+                default_sex=payload.default_sex,
+                family_profiles=payload.family_profiles,
+            )
+            return {"user": updated}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.delete("/api/auth/me/data")
+    def auth_delete_data(
+        delete_account: bool = Query(default=False),
+        authorization: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        user = _require_user(authorization)
+        return saas.delete_user_data(user["id"], user["email"], delete_account=delete_account)
 
     # ---------- Billing & Quotas ----------
 

@@ -192,6 +192,10 @@ class SaaSStore:
                     password_hash TEXT NOT NULL,
                     role TEXT NOT NULL DEFAULT 'b2c_user',
                     org_id TEXT,
+                    auth_provider TEXT NOT NULL DEFAULT 'email',
+                    default_age INTEGER NOT NULL DEFAULT 45,
+                    default_sex TEXT NOT NULL DEFAULT 'female',
+                    family_profiles_json TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL,
                     FOREIGN KEY (org_id) REFERENCES organizations(id)
                 );
@@ -247,6 +251,16 @@ class SaaSStore:
                 );
                 """
             )
+            for col_sql in (
+                "ALTER TABLE users ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'email'",
+                "ALTER TABLE users ADD COLUMN default_age INTEGER NOT NULL DEFAULT 45",
+                "ALTER TABLE users ADD COLUMN default_sex TEXT NOT NULL DEFAULT 'female'",
+                "ALTER TABLE users ADD COLUMN family_profiles_json TEXT NOT NULL DEFAULT '[]'",
+            ):
+                try:
+                    conn.execute(col_sql)
+                except sqlite3.OperationalError:
+                    pass
 
     # ---------- Auth & Tokens ----------
 
@@ -370,6 +384,9 @@ class SaaSStore:
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM users WHERE email = ?", (email_clean,)).fetchone()
         if row:
+            if provider == "google" and row["auth_provider"] != "google":
+                with self._connect() as conn:
+                    conn.execute("UPDATE users SET auth_provider = 'google' WHERE id = ?", (row["id"],))
             user = self.get_user_by_id(row["id"])
             assert user is not None
             self.log_audit(row["id"], email_clean, "user.oauth_login", row["id"], {"provider": provider})
@@ -378,13 +395,17 @@ class SaaSStore:
                 "user": user,
             }
         # First-time Google sign-in creates a free B2C account with a random internal password
-        return self.register_user(
+        res = self.register_user(
             email=email_clean,
             password=secrets.token_urlsafe(24),
             full_name=full_name or email_clean.split("@", 1)[0],
             account_type="b2c",
             initial_tier="free",
         )
+        with self._connect() as conn:
+            conn.execute("UPDATE users SET auth_provider = ? WHERE id = ?", (provider, res["user"]["id"]))
+        res["user"] = self.get_user_by_id(res["user"]["id"])
+        return res
 
     def get_user_by_id(self, user_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
@@ -403,6 +424,12 @@ class SaaSStore:
         month = _current_month_key()
         used = sub["used_this_month"] if (sub and sub["usage_month"] == month) else 0
         quota = sub["monthly_quota"] if sub else plan["monthly_quota"]
+        try:
+            family_profiles = json.loads(u["family_profiles_json"] or "[]")
+            if not isinstance(family_profiles, list):
+                family_profiles = []
+        except Exception:
+            family_profiles = []
 
         return {
             "id": u["id"],
@@ -411,6 +438,12 @@ class SaaSStore:
             "role": u["role"],
             "org_id": u["org_id"],
             "created_at": u["created_at"],
+            "profile": {
+                "default_age": int(u["default_age"] if u["default_age"] is not None else 45),
+                "default_sex": u["default_sex"] or "female",
+                "auth_provider": u["auth_provider"] or "email",
+                "family_profiles": family_profiles,
+            },
             "subscription": {
                 "tier": tier,
                 "plan_name": plan["name"],
@@ -422,6 +455,60 @@ class SaaSStore:
             },
             "organization": dict(org) if org else None,
         }
+
+    def update_user_profile(
+        self,
+        user_id: str,
+        *,
+        full_name: str | None = None,
+        default_age: int | None = None,
+        default_sex: str | None = None,
+        family_profiles: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            u = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            if not u:
+                raise ValueError("Felhasználó nem található.")
+
+            new_name = (full_name.strip() if full_name is not None else u["full_name"]) or u["full_name"]
+            new_age = int(default_age) if default_age is not None else int(u["default_age"] or 45)
+            if new_age < 1 or new_age > 120:
+                raise ValueError("Az életkor 1 és 120 év között lehet.")
+            new_sex = default_sex if default_sex in ("female", "male") else (u["default_sex"] or "female")
+
+            if family_profiles is not None:
+                cleaned_profiles: list[dict[str, Any]] = []
+                for item in family_profiles[:4]:
+                    lbl = str(item.get("label") or "").strip()
+                    if not lbl:
+                        continue
+                    age_val = max(1, min(120, int(item.get("age") or new_age)))
+                    sex_val = item.get("sex") if item.get("sex") in ("female", "male") else new_sex
+                    cleaned_profiles.append(
+                        {
+                            "id": str(item.get("id") or uuid.uuid4().hex[:8]),
+                            "label": lbl[:40],
+                            "age": age_val,
+                            "sex": sex_val,
+                        }
+                    )
+                new_fp_json = json.dumps(cleaned_profiles, ensure_ascii=False)
+            else:
+                new_fp_json = u["family_profiles_json"] or "[]"
+
+            conn.execute(
+                """
+                UPDATE users
+                SET full_name = ?, default_age = ?, default_sex = ?, family_profiles_json = ?
+                WHERE id = ?
+                """,
+                (new_name, new_age, new_sex, new_fp_json, user_id),
+            )
+
+        self.log_audit(user_id, u["email"], "user.profile_updated", user_id, {"default_age": new_age, "default_sex": new_sex})
+        updated = self.get_user_by_id(user_id)
+        assert updated is not None
+        return updated
 
     # ---------- Subscriptions & Quotas ----------
 
@@ -721,13 +808,27 @@ class SaaSStore:
             )
         return {"series": list(series.values())}
 
-    def delete_user_data(self, user_id: str, email: str) -> dict[str, Any]:
-        """GDPR right-to-erasure: permanently delete all stored reports & observations for user."""
+    def delete_user_data(self, user_id: str, email: str, *, delete_account: bool = False) -> dict[str, Any]:
+        """GDPR right-to-erasure: permanently delete stored reports/observations (and optionally account)."""
         with self._connect() as conn:
             obs_del = conn.execute("DELETE FROM lab_observations WHERE user_id = ?", (user_id,)).rowcount
             rep_del = conn.execute("DELETE FROM reports WHERE user_id = ?", (user_id,)).rowcount
-        self.log_audit(user_id, email, "gdpr.data_erased", user_id, {"reports": rep_del, "observations": obs_del})
-        return {"deleted_reports": rep_del, "deleted_observations": obs_del}
+            account_deleted = False
+            if delete_account:
+                conn.execute("DELETE FROM subscriptions WHERE user_id = ?", (user_id,))
+                account_deleted = conn.execute("DELETE FROM users WHERE id = ?", (user_id,)).rowcount > 0
+        self.log_audit(
+            None if account_deleted else user_id,
+            "[torolt-fiok]" if account_deleted else email,
+            "gdpr.account_erased" if account_deleted else "gdpr.data_erased",
+            user_id,
+            {"reports": rep_del, "observations": obs_del, "account_deleted": account_deleted},
+        )
+        return {
+            "deleted_reports": rep_del,
+            "deleted_observations": obs_del,
+            "account_deleted": account_deleted,
+        }
 
     # ---------- Audit & Admin Telemetry ----------
 

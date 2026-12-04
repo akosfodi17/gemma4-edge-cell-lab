@@ -262,7 +262,7 @@
     <!-- FRIENDLY HERO ONBOARDING (auto-hides once logged in) -->
     <section class="hero" id="heroOnboarding">
       <div class="hero-copy">
-        <div class="hero-badge">100% Magyarul · TAJ-szám &amp; név automatikusan törölve</div>
+        <div class="hero-badge">Built on MedGemma 2 (26B · Gemma 4) · 100% Magyarul · Automata TAJ-védelem</div>
         <h2>Értsd meg a laborleleted 10 másodperc alatt</h2>
         <p>Töltsd fel a PDF laborleleted vagy másold be az értékeket — azonnal közérthető magyar magyarázatot és 5 okos kérdést kapsz az orvosodhoz.</p>
         <div class="hero-steps">
@@ -585,7 +585,7 @@ Kálium: 4.4 mmol/L</textarea>
           <label for="cfgUrl">OpenAI-kompatibilis végpont URL</label>
           <input id="cfgUrl" type="text" value="http://127.0.0.1:11434/v1" />
           <label for="cfgModel">Modell azonosító</label>
-          <input id="cfgModel" type="text" value="medgemma2" />
+          <input id="cfgModel" type="text" value="google/medgemma-2-26B-A4B-it" />
           <div class="btn-row">
             <button class="btn btn-primary" id="probeEngineBtn">Kapcsolat ellenőrzése</button>
           </div>
@@ -593,6 +593,11 @@ Kálium: 4.4 mmol/L</textarea>
         </div>
       </div>
     </section>
+
+    <footer style="margin-top:28px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:0.79rem;color:var(--muted);">
+      <span><strong>LeletÉrtő</strong> (`leleterto.hu`) · <strong>Built on MedGemma 2 (26B MoE · Gemma 4)</strong> · EU adatfeldolgozás</span>
+      <span>Automatikus TAJ/PII-törlés · Tájékoztató &amp; dokumentációs segédlet (nem önálló orvosi diagnózis)</span>
+    </footer>
   </main>
 
   <!-- AUTH MODAL -->

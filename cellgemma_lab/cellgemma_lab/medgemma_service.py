@@ -598,7 +598,7 @@ class MedGemmaStudioService:
         self.api_key = os.getenv("MEDGEMMA2_API_KEY", "").strip()
         self.default_ollama_url = os.getenv("MEDGEMMA2_OLLAMA_URL", "http://127.0.0.1:11434/v1")
         self.default_litert_url = os.getenv("MEDGEMMA2_LITERT_URL", "http://127.0.0.1:8080/v1")
-        self.default_model = os.getenv("MEDGEMMA2_MODEL", "medgemma2")
+        self.default_model = os.getenv("MEDGEMMA2_MODEL", "google/medgemma-2-26B-A4B-it")
         self.timeout_s = float(os.getenv("MEDGEMMA2_TIMEOUT", "90"))
 
     def _auth_headers(self) -> dict[str, str]:

@@ -22,4 +22,4 @@ services:
       - key: CELLGEMMA_ALLOW_MOCK
         value: "1"
       - key: MEDGEMMA2_MODEL
-        value: google/medgemma-2-E4B-it
+        value: google/medgemma-2-26B-A4B-it

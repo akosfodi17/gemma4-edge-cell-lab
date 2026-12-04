@@ -17,6 +17,9 @@ from cellgemma_lab.config import (
     GEMMA4_E2B_LITERT_REPO,
     GEMMA4_E4B_LITERT_REPO,
     GGUF_COMMUNITY_REPO,
+    MEDGEMMA2_E4B_LITERT_REPO,
+    MEDGEMMA2_OLLAMA_26B,
+    MEDGEMMA2_OLLAMA_E4B,
     MLX_4BIT_COMMUNITY_REPO,
     MLX_8BIT_COMMUNITY_REPO,
     MODEL_ID,
@@ -51,6 +54,9 @@ class HardwareProfile:
     recommended_cellgemma_model: str = GGUF_COMMUNITY_REPO
     recommended_gemma4_model: str = GEMMA4_E2B_LITERT_REPO
     recommended_gemma4_backend: str = "cpu"
+    recommended_medgemma2_model: str = MEDGEMMA2_E4B_LITERT_REPO
+    recommended_medgemma2_runtime: str = "litert-lm"
+    recommended_medgemma2_command: str = "python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b"
     recommended_embedder: str = EMBEDDING_GEMMA2_440M_REPO
     notes_hu: list[str] = field(default_factory=list)
     notes_en: list[str] = field(default_factory=list)
@@ -306,6 +312,65 @@ def classify_hardware(
     )
 
 
+def recommend_medgemma2(
+    os_name: str,
+    ram_total_gb: float,
+    gpus: list[GpuInfo],
+    apple_silicon: bool,
+    has_ollama: bool = False,
+    has_litert_lm: bool = False,
+) -> tuple[str, str, str]:
+    """Select the most memory/speed-efficient MedGemma 2 variant and runtime for this hardware."""
+    cuda_gpus = [g for g in gpus if g.backend_hint == "cuda"]
+    max_cuda_vram = max((g.vram_gb for g in cuda_gpus), default=0.0)
+
+    # 24+ GB NVIDIA GPU or 32+ GB Apple Silicon: 26B MoE fits cleanly via Ollama (~18-19 GB)
+    # while E4B LiteRT-LM (~4-5 GB) is ideal for concurrent edge/mobile workflows.
+    if max_cuda_vram >= 24.0 or (apple_silicon and ram_total_gb >= 32.0):
+        return (
+            MEDGEMMA2_OLLAMA_26B,
+            "ollama (26B MoE) + litert-lm (E4B GPU)",
+            "python litert_bridge/run_gemma4_cli.py run --model medgemma2-26b",
+        )
+
+    # 8-23 GB NVIDIA GPU or 16-31 GB Apple Silicon: E4B LiteRT-LM (~4-5 GB) on GPU is the most
+    # efficient runtime and leaves room to run CellGemma-E4B simultaneously.
+    if max_cuda_vram >= 7.5 or (apple_silicon and ram_total_gb >= 16.0):
+        if has_ollama and not has_litert_lm:
+            return (
+                MEDGEMMA2_OLLAMA_E4B,
+                "ollama (E4B GPU)",
+                "python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b --runtime ollama",
+            )
+        return (
+            MEDGEMMA2_E4B_LITERT_REPO,
+            "litert-lm (4/8-bit GPU)",
+            "python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b --backend gpu",
+        )
+
+    # CPU / iGPU with >= 14 GB RAM: LiteRT-LM (~4-5 GB) or Ollama E4B (~6.6-7.5 GB)
+    if ram_total_gb >= 14.0:
+        if has_ollama and not has_litert_lm:
+            return (
+                MEDGEMMA2_OLLAMA_E4B,
+                "ollama (E4B)",
+                "python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b --runtime ollama",
+            )
+        backend = "gpu" if os_name == "Windows" else "cpu"
+        return (
+            MEDGEMMA2_E4B_LITERT_REPO,
+            f"litert-lm (4/8-bit {backend})",
+            f"python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b --backend {backend}",
+        )
+
+    # Low-memory device (<14 GB RAM): LiteRT-LM E4B on CPU (~4-5 GB) or free Colab T4
+    return (
+        MEDGEMMA2_E4B_LITERT_REPO,
+        "litert-lm (4/8-bit CPU) / Colab T4",
+        "python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b --backend cpu",
+    )
+
+
 def detect_hardware(disk_path: str = ".") -> HardwareProfile:
     """Inspect current machine hardware & installed developer tools."""
     os_name = platform.system()
@@ -325,6 +390,7 @@ def detect_hardware(disk_path: str = ".") -> HardwareProfile:
         "flutter": shutil.which("flutter") is not None,
         "dart": shutil.which("dart") is not None,
         "litert_lm_cli": shutil.which("litert-lm") is not None,
+        "ollama": shutil.which("ollama") is not None,
         "docker": shutil.which("docker") is not None,
         "llama_server": shutil.which("llama-server") is not None,
         "vllm": shutil.which("vllm") is not None,
@@ -343,6 +409,15 @@ def detect_hardware(disk_path: str = ".") -> HardwareProfile:
         notes_en,
     ) = classify_hardware(os_name, arch, ram_total, gpus, apple_silicon, intel_npu)
 
+    mg2_model, mg2_runtime, mg2_cmd = recommend_medgemma2(
+        os_name=os_name,
+        ram_total_gb=ram_total,
+        gpus=gpus,
+        apple_silicon=apple_silicon,
+        has_ollama=tools["ollama"],
+        has_litert_lm=tools["litert_lm_cli"],
+    )
+
     return HardwareProfile(
         os_name=os_name,
         os_version=os_version,
@@ -360,6 +435,9 @@ def detect_hardware(disk_path: str = ".") -> HardwareProfile:
         recommended_cellgemma_model=cg_model,
         recommended_gemma4_model=g4_model,
         recommended_gemma4_backend=g4_backend,
+        recommended_medgemma2_model=mg2_model,
+        recommended_medgemma2_runtime=mg2_runtime,
+        recommended_medgemma2_command=mg2_cmd,
         recommended_embedder=embedder,
         notes_hu=notes_hu,
         notes_en=notes_en,

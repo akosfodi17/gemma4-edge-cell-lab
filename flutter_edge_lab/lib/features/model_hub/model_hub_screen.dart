@@ -27,9 +27,11 @@ class ModelHubScreen extends StatefulWidget {
 class _ModelHubScreenState extends State<ModelHubScreen> {
   late final TextEditingController _cellUrlCtrl;
   late final TextEditingController _bridgeUrlCtrl;
+  final TextEditingController _hfTokenCtrl = TextEditingController();
   CellGemmaHealth? _cellHealth;
   bool? _bridgeOnline;
   bool _checkingServices = false;
+  bool _obscureHfToken = true;
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
   void dispose() {
     _cellUrlCtrl.dispose();
     _bridgeUrlCtrl.dispose();
+    _hfTokenCtrl.dispose();
     super.dispose();
   }
 
@@ -91,11 +94,11 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             _HeaderBanner(
-              title: 'Gemma 4 & CellGemma Lokális Vezérlőközpont',
+              title: 'MedGemma 2, Gemma 4 & CellGemma Lokális Vezérlőközpont',
               subtitle:
-                  'Telepítsd és futtasd a Gemma 4 (.litertlm) és EmbeddingGemma 2 modelleket 100%-ban offline, és csatlakozz a lokális CellGemma-E4B laborhoz.',
+                  'Telepítsd és futtasd a MedGemma 2 E4B, Gemma 4 (.litertlm) és EmbeddingGemma 2 modelleket 100%-ban offline, és csatlakozz a lokális CellGemma-E4B laborhoz.',
               statusText: ai.hasLoadedModel
-                  ? 'Gemma 4 Aktív (${settings.preferredBackend.name.toUpperCase()})'
+                  ? '${ai.activeModelDisplayName} Aktív (${settings.preferredBackend.name.toUpperCase()})'
                   : 'Nincs betöltött LLM',
               statusOk: ai.hasLoadedModel,
             ),
@@ -125,7 +128,7 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
               const SizedBox(height: 16),
             ],
 
-            // 1. Gemma 4 LiteRT-LM Model Catalog
+            // 1. MedGemma 2 & Gemma 4 LiteRT-LM Model Catalog
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(18),
@@ -135,8 +138,13 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('1. Gemma 4 LiteRT-LM Modellek',
-                            style: Theme.of(context).textTheme.titleMedium),
+                        Expanded(
+                          child: Text(
+                            '1. MedGemma 2 & Gemma 4 LiteRT-LM Modellek',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
                         OutlinedButton.icon(
                           onPressed: ai.isDownloadingModel ? null : _pickLocalModel,
                           icon: const Icon(Icons.folder_open, size: 18),
@@ -150,6 +158,29 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
                       style: TextStyle(color: cs.secondary),
                     ),
                     const SizedBox(height: 12),
+                    TextField(
+                      controller: _hfTokenCtrl,
+                      obscureText: _obscureHfToken,
+                      onChanged: ai.setHuggingFaceToken,
+                      decoration: InputDecoration(
+                        labelText: 'Hugging Face Read Token (csak MedGemma 2 letöltéshez)',
+                        hintText: 'hf_... (vagy indítsd --dart-define=HUGGINGFACE_TOKEN=...)',
+                        helperText:
+                            'A MedGemma 2 E4B letöltéséhez fogadd el a HAI-DEF feltételeket a '
+                            'huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm oldalon. '
+                            'A sima Gemma 4 modellekhez NEM kell token.',
+                        helperMaxLines: 2,
+                        prefixIcon: const Icon(Icons.key_outlined),
+                        suffixIcon: IconButton(
+                          tooltip: _obscureHfToken ? 'Token mutatása' : 'Token elrejtése',
+                          onPressed: () => setState(() => _obscureHfToken = !_obscureHfToken),
+                          icon: Icon(
+                            _obscureHfToken ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     if (ai.isDownloadingModel) ...[
                       LinearProgressIndicator(value: ai.modelDownloadPercent / 100.0),
                       const SizedBox(height: 6),
@@ -161,9 +192,15 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0D1426),
+                          color: profile.isMedical
+                              ? const Color(0xFF0E1D2F)
+                              : const Color(0xFF0D1426),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF243154)),
+                          border: Border.all(
+                            color: profile.isMedical
+                                ? const Color(0xFF2DD4BF).withValues(alpha: 0.55)
+                                : const Color(0xFF243154),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -171,8 +208,24 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(profile.title,
-                                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    children: [
+                                      Text(profile.title,
+                                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                                      Chip(
+                                        visualDensity: VisualDensity.compact,
+                                        label: Text(
+                                          profile.isMedical
+                                              ? 'Orvosi · ${profile.licenseLabel}'
+                                              : profile.licenseLabel,
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                   const SizedBox(height: 4),
                                   Text(profile.subtitle,
                                       style: const TextStyle(fontSize: 12, color: Colors.white70)),
@@ -188,13 +241,22 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
                             FilledButton.tonalIcon(
                               onPressed: ai.isDownloadingModel
                                   ? null
-                                  : () => ai.installCatalogModel(profile),
+                                  : () => ai.installCatalogModel(
+                                        profile,
+                                        hfToken: _hfTokenCtrl.text,
+                                      ),
                               icon: const Icon(Icons.download, size: 18),
                               label: const Text('Telepítés'),
                             ),
                           ],
                         ),
                       ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      '⚠️ A MedGemma 2 fejlesztői/kutatási alapmodell (HAI-DEF); önálló klinikai '
+                      'diagnózisra vagy kezelési döntésre validálás nélkül nem használható.',
+                      style: TextStyle(fontSize: 11, color: Colors.white54),
+                    ),
                   ],
                 ),
               ),
@@ -288,7 +350,7 @@ class _ModelHubScreenState extends State<ModelHubScreen> {
                               : const Icon(Icons.play_arrow),
                           label: Text(ai.hasLoadedModel
                               ? 'Motor újratöltése új beállításokkal'
-                              : 'Gemma 4 betöltése memóriába'),
+                              : '${ai.activeModelDisplayName} betöltése memóriába'),
                         ),
                         if (ai.hasLoadedModel)
                           OutlinedButton.icon(

@@ -1,4 +1,5 @@
 import 'package:flutter_edge_lab/core/models/cellgemma_models.dart';
+import 'package:flutter_edge_lab/core/models/edge_model_config.dart';
 import 'package:flutter_edge_lab/core/services/edge_ai_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,5 +73,26 @@ void main() {
     expect(EdgeAiService.cosineSimilarity([1, 0], [1, 0]), closeTo(1.0, 1e-6));
     expect(EdgeAiService.cosineSimilarity([1, 0], [0, 1]), closeTo(0.0, 1e-6));
     expect(EdgeAiService.cosineSimilarity([1, 0], [-1, 0]), closeTo(-1.0, 1e-6));
+  });
+
+  test('EdgeModelProfile includes MedGemma 2 E4B LiteRT-LM and Gemma 4 defaults', () {
+    final profiles = EdgeModelProfile.defaults;
+    final med = profiles.firstWhere((p) => p.id == 'medgemma-2-e4b');
+    expect(med.isMedical, isTrue);
+    expect(med.requiresHfToken, isTrue);
+    expect(med.hfRepo, 'litert-community/medgemma-2-e4b-it-litert-lm');
+    expect(med.hfFile, 'medgemma-2-e4b-it.litertlm');
+
+    final g4 = profiles.firstWhere((p) => p.id == 'gemma-4-e2b');
+    expect(g4.isMedical, isFalse);
+    expect(g4.requiresHfToken, isFalse);
+    expect(g4.variant, isNotNull);
+
+    final svc = EdgeAiService();
+    expect(svc.hasConfiguredHfToken, isFalse);
+    svc.setHuggingFaceToken('hf_test_token');
+    expect(svc.hasConfiguredHfToken, isTrue);
+    svc.setHuggingFaceToken('   ');
+    expect(svc.hasConfiguredHfToken, isFalse);
   });
 }

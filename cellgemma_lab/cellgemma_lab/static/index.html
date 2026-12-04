@@ -3,216 +3,1198 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CellGemma-E4B &amp; Gemma 4 Local Lab</title>
+  <title>LeletÉrtő &amp; MedGemma Praxis Studio — B2C + B2B Egészségügyi AI SaaS</title>
+  <meta name="description" content="Magyar B2C és B2B MedGemma 2 webapplikáció: érthető vérkép-elemzés, trendkövetés, automatikus TAJ/PII anonimizálás, saját logós A4 PDF Okoslelet és háziorvosi SOAP/BNO/FHIR." />
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131a30;
-      --border: #253052;
-      --text: #e6ecf8;
-      --muted: #93a3c7;
-      --accent: #4fd1c5;
-      --up: #34d399;
-      --down: #fb7185;
-      --warn: #fbbf24;
+      --bg: #f4f7f8;
+      --surface: #ffffff;
+      --subtle: #eef3f5;
+      --border: #d7e1e6;
+      --border-strong: #b9cad3;
+      --ink: #0f1b24;
+      --muted: #4b6070;
+      --primary: #0f766e;
+      --primary-hover: #0d5f59;
+      --primary-soft: #e6f4f2;
+      --accent: #0369a1;
+      --accent-soft: #e6f2fa;
+      --ok: #15803d;
+      --ok-soft: #e7f6ec;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --err: #b91c1c;
+      --err-soft: #fdeaea;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 27, 36, 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
-    }
-    header {
-      padding: 20px 28px; border-bottom: 1px solid var(--border);
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 11px 22px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      background: linear-gradient(90deg, #10172d, #15213d);
     }
-    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.01em; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem;
-      padding: 4px 10px; border-radius: 999px; background: #1c2747; border: 1px solid var(--border);
-      color: var(--accent);
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 9px; background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0;
     }
-    main { max-width: 1260px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; grid-template-columns: 380px 1fr; }
-    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    .brand h1 { margin: 0; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.015em; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; border: 1px solid var(--border); background: var(--subtle); color: var(--muted);
     }
-    h2 { margin: 0 0 12px; font-size: 1rem; color: var(--accent); }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
-    input, select, textarea {
-      width: 100%; background: #0d1326; border: 1px solid var(--border); color: var(--text);
-      padding: 9px 11px; border-radius: 8px; font-size: 0.9rem;
+    .chip.ok { background: var(--ok-soft); border-color: #b7e4c7; color: var(--ok); }
+    .chip.primary { background: var(--primary-soft); border-color: #b5dfd9; color: var(--primary); }
+    .chip.accent { background: var(--accent-soft); border-color: #bae0f5; color: var(--accent); }
+
+    /* Tabs */
+    .nav-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 22px; overflow-x: auto; }
+    .nav-tabs { max-width: 1360px; margin: 0 auto; display: flex; gap: 4px; white-space: nowrap; }
+    .nav-btn {
+      appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent;
+      color: var(--muted); padding: 12px 15px; font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer;
     }
-    button {
-      margin-top: 14px; width: 100%; padding: 11px 16px; border: 0; border-radius: 10px;
-      background: linear-gradient(135deg, #2dd4bf, #38bdf8); color: #08121f;
-      font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    .nav-btn:hover { color: var(--ink); background: var(--subtle); }
+    .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: transparent; }
+
+    /* Layout */
+    .shell { max-width: 1360px; margin: 0 auto; padding: 20px 22px 48px; }
+    .notice {
+      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--primary);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.8rem; color: var(--muted);
     }
-    button:disabled { opacity: 0.5; cursor: wait; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
-    .bar-row { display: grid; grid-template-columns: 82px 1fr 64px; align-items: center; gap: 8px; margin: 5px 0; font-size: 0.84rem; }
-    .bar-track { background: #0c1224; height: 10px; border-radius: 6px; overflow: hidden; }
-    .bar-fill-up { height: 100%; background: var(--up); border-radius: 6px; }
-    .bar-fill-down { height: 100%; background: var(--down); border-radius: 6px; }
-    .pathway { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 8px; background: #0f162b; margin: 6px 0; font-size: 0.85rem; }
-    .pill-up { color: var(--up); font-weight: 700; }
-    .pill-down { color: var(--down); font-weight: 700; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
-    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .stat { background: #0e1529; border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; min-width: 120px; }
-    .stat strong { display: block; font-size: 1.15rem; color: var(--text); }
-    pre { background: #0b1020; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.78rem; color: #b9c8e8; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .split { display: grid; grid-template-columns: minmax(330px, 440px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) {
+      .split, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .topbar, .nav-wrap, .shell { padding-left: 14px; padding-right: 14px; }
+    }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .card h2 { margin: 0; font-size: 0.98rem; font-weight: 700; }
+    .card h3 { margin: 0 0 8px; font-size: 0.88rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.81rem; }
+
+    label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--muted); margin: 11px 0 4px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 8px 11px; font: inherit; color: var(--ink);
+    }
+    textarea { resize: vertical; min-height: 115px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: 8px; padding: 8px 14px;
+      font: inherit; font-weight: 600; font-size: 0.83rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--subtle); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: #e3ecee; }
+    .btn-danger { background: var(--err-soft); color: var(--err); border-color: #f4b8b8; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+
+    .preset-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .preset-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--subtle); color: var(--ink);
+      border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    /* Content boxes */
+    .box { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-top: 12px; }
+    .box.patient { background: var(--primary-soft); border-color: #b5dfd9; }
+    .box.warn { background: var(--warn-soft); border-color: #f5d09b; color: var(--warn); }
+    .box.err { background: var(--err-soft); border-color: #f4b8b8; color: var(--err); }
+    .box.ok { background: var(--ok-soft); border-color: #b7e4c7; color: var(--ok); }
+    .box-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary); margin-bottom: 5px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi span { display: block; font-size: 0.73rem; color: var(--muted); }
+    .kpi strong { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); background: var(--subtle); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .pill-normal { background: var(--ok-soft); color: var(--ok); }
+    .pill-borderline { background: var(--warn-soft); color: var(--warn); }
+    .pill-high, .pill-low { background: var(--err-soft); color: var(--err); }
+    .pill-unmapped { background: var(--subtle); color: var(--muted); }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); border: 1px solid #c5e2f5; }
+
+    pre { margin: 8px 0 0; background: #10202b; color: #dcebf5; padding: 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 0.75rem; max-height: 260px; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 0.81rem; color: var(--primary); }
+
+    /* Plan cards */
+    .plan-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .plan-card.active-plan { border: 2px solid var(--primary); }
+    .plan-price { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .plan-price span { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 27, 36, 0.48); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; max-width: 440px; width: 100%; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); }
+
+    /* Trend SVG box */
+    .trend-card { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>🧬 CellGemma-E4B &amp; Gemma 4 Local Lab</h1>
-      <div class="muted">2-lépcsős egysejtű perturbációs labor (Stage 1 DEG + Stage 2 ExpressionDecoder)</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">LÉ</div>
+      <div>
+        <h1>LeletÉrtő &amp; MedGemma Praxis Studio</h1>
+        <div class="brand-sub">B2C + B2B Egészségügyi AI SaaS · Dupla GDPR/PII-védelem · MedGemma 2</div>
+      </div>
     </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <span class="badge" id="statusBadge">Betöltés...</span>
-      <span class="badge" id="hwBadge">Hardver...</span>
+    <div class="top-actions">
+      <span class="chip primary" id="quotaChip">Vendég mód</span>
+      <span class="chip accent" id="medgemmaChip">MedGemma 2: ...</span>
+      <button class="btn btn-secondary btn-sm" id="demoB2cBtn">B2C Demo belépés</button>
+      <button class="btn btn-secondary btn-sm" id="demoB2bBtn">B2B Labor Demo</button>
+      <button class="btn btn-primary btn-sm" id="authBtn">Belépés / Regisztráció</button>
     </div>
   </header>
 
-  <main>
-    <section class="card">
-      <h2>Perturbáció beállítása</h2>
-      <label for="dataset">Adathalmaz / ExpressionDecoder (13 előtanított)</label>
-      <select id="dataset"></select>
+  <nav class="nav-wrap" aria-label="Munkafelületek">
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-tab="b2c">1. Érthető Lelet &amp; Trendek (B2C)</button>
+      <button class="nav-btn" data-tab="b2b">2. Labor Okoslelet, Branding &amp; Jóváhagyás (B2B)</button>
+      <button class="nav-btn" data-tab="gp">3. Háziorvosi SOAP, BNO &amp; FHIR</button>
+      <button class="nav-btn" data-tab="vision">4. Vision, Kalkulátorok &amp; CellGemma</button>
+      <button class="nav-btn" data-tab="billing">5. Előfizetés, GDPR, Motor &amp; Admin</button>
+    </div>
+  </nav>
 
-      <label for="ptype">Perturbáció típusa</label>
-      <select id="ptype">
-        <option value="small_molecule">Kis molekula / gyógyszer (Drug + SMILES)</option>
-        <option value="crispr">CRISPR gén knockdown (KG mondattal)</option>
-        <option value="cytokine">Citokin stimuláció (PBMC)</option>
-        <option value="clinical">Klinikai kezelés (TISCH)</option>
-      </select>
+  <main class="shell">
+    <div class="notice">
+      <span>
+        <strong>Adatvédelem &amp; Jogi keret:</strong> A böngésző és a szerver <strong>automatikusan törli a TAJ-számot, nevet, e-mailt és telefonszámot</strong> küldés előtt.
+        A rendszer dokumentációs és tájékoztató segédlet — nem önálló orvosi diagnózis.
+      </span>
+      <span id="userBanner" class="muted">Bejelentkezve: Vendég (lépj be a mentéshez és trendekhez)</span>
+    </div>
 
-      <div id="drugFields">
-        <label for="drugName">Gyógyszer neve</label>
-        <input id="drugName" value="Panobinostat" />
-        <label for="drugSmiles">SMILES (opcionális, de ajánlott)</label>
-        <input id="drugSmiles" value="Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1" />
-        <label for="conc">Koncentráció (mértékegységgel)</label>
-        <input id="conc" value="0.5 uM" />
+    <!-- TAB 1: B2C LAB ANALYZER + PDF UPLOAD + PII SCRUB + TRENDS -->
+    <section class="panel active" id="tab-b2c">
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <h2>Vérkép / Laborlelet elemzése</h2>
+            <span class="muted">PDF vagy szöveg + PII-szűrő</span>
+          </div>
+          <div class="preset-strip">
+            <button class="preset-btn" data-lab-preset="metabolic">IR + Vese (TAJ teszt)</button>
+            <button class="preset-btn" data-lab-preset="thyroid">Pajzsmirigy + Vas</button>
+            <button class="preset-btn" data-lab-preset="inflam">Gyulladás + Máj</button>
+          </div>
+
+          <label for="pdfUpload">PDF laborlelet feltöltése (opcionális — automatikusan anonimizálva)</label>
+          <input id="pdfUpload" type="file" accept="application/pdf" />
+          <div id="piiBanner" class="muted" style="margin-top:6px;"></div>
+
+          <div class="grid-2">
+            <div>
+              <label for="labProfile">Profil (pl. Saját, Anya, Páciens #1)</label>
+              <input id="labProfile" type="text" value="Saját profil" />
+            </div>
+            <div>
+              <label for="labDate">Vérvétel dátuma (trendhez)</label>
+              <input id="labDate" type="date" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="labAge">Életkor (év)</label>
+              <input id="labAge" type="number" min="1" max="120" value="54" />
+            </div>
+            <div>
+              <label for="labSex">Nem</label>
+              <select id="labSex">
+                <option value="female">Nő</option>
+                <option value="male">Férfi</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="labText">Labor sorok (nyugodtan próbáld ki TAJ-számmal / névvel — kiszűrjük!)</label>
+          <textarea id="labText" rows="8">Név: Kovács János
+TAJ: 123-456-789
+Éhomi glükóz: 7.4 mmol/L
+HbA1c: 6.9 %
+Szérum kreatinin: 112 umol/L
+LDL-koleszterin: 3.6 mmol/L
+HDL-koleszterin: 1.15 mmol/L
+Triglicerid: 2.3 mmol/L
+CRP: 4.8 mg/L
+Kálium: 4.4 mmol/L</textarea>
+
+          <label for="labContext">Rövid megjegyzés (pl. fáradékonyság, kontroll)</label>
+          <input id="labContext" type="text" value="Éves kontroll, fáradékonyság" />
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="scrubNowBtn">PII-szűrő előnézet</button>
+            <button class="btn btn-primary" id="runLabBtn">Érthető elemzés indítása</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <div class="card-head">
+              <h2>Érthető Lelet &amp; 5 kérdés az orvosomhoz</h2>
+              <span class="muted" id="labMeta">Futtasd az elemzést bal oldalon</span>
+            </div>
+            <div id="labOutput" class="muted">Válassz egy tesztmintát vagy tölts fel PDF laborleletet az azonnali elemzéshez.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Hosszú távú vérkép trendgrafikon (Retention motor)</h2>
+              <button class="btn btn-secondary btn-sm" id="refreshTrendsBtn">Trendek frissítése</button>
+            </div>
+            <div id="trendsOutput" class="muted">Lépj be a <strong>B2C Demo</strong> gombbal (vagy saját fiókkal) a többhónapos grafikonok megtekintéséhez.</div>
+          </div>
+        </div>
       </div>
-
-      <div id="geneFields" style="display:none;">
-        <label for="genes">Gén szimbólum(ok), vesszővel (pl. MYC vagy MYC, TP53)</label>
-        <input id="genes" value="MYC" />
-      </div>
-
-      <div id="clinicalFields" style="display:none;">
-        <label for="clinicalName">Klinikai terápia</label>
-        <input id="clinicalName" value="Anti-PD-1 immunotherapy" />
-      </div>
-
-      <button id="runBtn">🚀 CellGemma predikció futtatása</button>
-      <p class="muted" style="margin-top:12px;">
-        💡 Tipp: A Flutter Edge AI alkalmazásból a helyi <strong>Gemma 4</strong> automatikusan meghívja ugyanezt az API-t tool calling segítségével, és magyarul elmagyarázza a biológiai hatásmechanizmust!
-      </p>
     </section>
 
-    <section class="card">
-      <h2>Predikciós eredmények</h2>
-      <div id="outputArea" class="muted">Válassz perturbációt bal oldalon, majd indítsd el a futtatást.</div>
+    <!-- TAB 2: B2B LABOR OKOSLELET, BRANDING & APPROVAL -->
+    <section class="panel" id="tab-b2b">
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <h2>White-Label Labor / Rendelő Branding</h2>
+            <span class="muted">Saját logós A4 PDF Okoslelet</span>
+          </div>
+          <p class="muted">A beállított név, logó és szakorvosi lábléc automatikusan megjelenik minden kinyomtatott vagy PDF-be mentett Okoslelet tetején.</p>
+          <label for="orgName">Labor / Rendelő neve</label>
+          <input id="orgName" type="text" placeholder="pl. Duna-Med Diagnosztikai Vérvételi Pont" />
+          <label for="orgSub">Alcím / Cím / Elérhetőség</label>
+          <input id="orgSub" type="text" placeholder="pl. Budapest, Fő u. 12. · info@dunamed.hu" />
+          <label for="orgLogoFile">Logó feltöltése (PNG / JPG)</label>
+          <input id="orgLogoFile" type="file" accept="image/*" />
+          <div id="orgLogoPreview" style="margin-top:8px;"></div>
+          <label for="orgFooter">Egyedi szakorvosi lábléc</label>
+          <textarea id="orgFooter" rows="3" placeholder="Ez a tájékoztató melléklet a laborlelet kiegészítése..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveBrandingBtn">Branding mentése</button>
+          </div>
+          <div id="brandingStatus" class="muted" style="margin-top:8px;"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <div class="card-head">
+              <h2>Mentett leletek, Orvosi jóváhagyás &amp; PDF Export</h2>
+              <button class="btn btn-secondary btn-sm" id="refreshReportsBtn">Lista frissítése</button>
+            </div>
+            <div id="reportsList" class="muted">Lépj be a <strong>B2B Labor Demo</strong> vagy <strong>B2C Demo</strong> fiókba a mentett leletek kezeléséhez.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Klinikai &amp; GDPR Audit Napló</h2>
+              <span class="muted">EU AI Act / MDR nyomon követhetőség</span>
+            </div>
+            <div id="auditList" class="muted">Bejelentkezés után itt jelennek meg az időbélyegzett jóváhagyási és adatkezelési események.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GP SOAP, BNO-10 & FHIR -->
+    <section class="panel" id="tab-gp">
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <h2>Háziorvosi / Magánorvosi SOAP &amp; BNO-10</h2>
+            <span class="muted">1 kattintásos másolás MedMax / NetDoktor-ba</span>
+          </div>
+          <div class="preset-strip">
+            <button class="preset-btn" data-gp-preset="dm">Diabetes + vesekontroll</button>
+            <button class="preset-btn" data-gp-preset="chest">Hipertónia + mellkasi panasz</button>
+            <button class="preset-btn" data-gp-preset="uri">Akut légúti + CRP</button>
+          </div>
+          <label for="gpPatient">Pseudonim azonosító (GDPR)</label>
+          <input id="gpPatient" type="text" value="Páciens #2026-041 (58é férfi)" />
+          <label for="gpNote">Diktált vagy gyorsan beírt konzultációs jegyzet</label>
+          <textarea id="gpNote" rows="8">58 éves férfi kontroll vizsgálatra érkezett, ismert 2-es típusú diabetes és hypertonia miatt. Reggeli vércukrai 7.8-8.6 mmol/L között mozognak, enyhe fáradékonyságot panaszol. RR: 146/88 Hgmm, pulzus 76/min. Szedi: Metformin 2x1000 mg, Ramipril 5 mg. Labor: Glükóz: 8.2 mmol/L, HbA1c: 7.4 %, Kreatinin: 118 umol/L, LDL: 3.4 mmol/L.</textarea>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="gpThinking" checked style="width:auto;" />
+            Thinking Mode megjelenítése (MedGemma 2 érvelés)
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="runSoapBtn">SOAP + BNO + FHIR generálása</button>
+            <button class="btn btn-secondary" id="copySoapBtn" disabled>Másolás MedMax/NetDoktor-ba</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Strukturált kórlap &amp; HL7 FHIR R4</h2>
+            <span class="muted" id="gpMeta">Készen áll</span>
+          </div>
+          <div id="gpOutput" class="muted">Kattints a generálás gombra bal oldalon.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VISION, CALCULATORS & CELLGEMMA -->
+    <section class="panel" id="tab-vision">
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-head">
+            <h2>MedGemma 2 Vision Kép-előszűrés</h2>
+            <span class="muted">Kép → Szöveg sorrend</span>
+          </div>
+          <div class="preset-strip">
+            <button class="preset-btn" data-vis="ecg">Minta EKG</button>
+            <button class="preset-btn" data-vis="microscopy">Minta vérkenet</button>
+            <button class="preset-btn" data-vis="dermatology">Minta bőrlézió</button>
+          </div>
+          <label for="visModality">Modalitás</label>
+          <select id="visModality">
+            <option value="ecg">EKG ritmuscsík</option>
+            <option value="microscopy">Laboratóriumi kenet</option>
+            <option value="dermatology">Bőrgyógyászati fotó</option>
+            <option value="xray">Mellkas röntgen</option>
+          </select>
+          <label for="visFile">Saját kép feltöltése (PNG / JPG)</label>
+          <input id="visFile" type="file" accept="image/*" />
+          <div class="box" style="text-align:center;">
+            <canvas id="visCanvas" width="400" height="190" style="max-width:100%;border-radius:8px;border:1px solid var(--border);"></canvas>
+          </div>
+          <label for="visQ">Kérdés a modellhez</label>
+          <input id="visQ" type="text" value="Írd le strukturáltan a látható jellemzőket és a hiányzó klinikai adatokat!" />
+          <div class="btn-row">
+            <button class="btn btn-primary" id="runVisBtn">Vision előszűrés</button>
+          </div>
+          <div id="visOut" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Validált Klinikai Kalkulátorok</h2>
+            <span class="chip ok">Zero-Hallucination</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="calcSelect">Képlet</label>
+              <select id="calcSelect">
+                <option value="egfr">eGFR (CKD-EPI 2021)</option>
+                <option value="bmi">BMI (Testtömegindex)</option>
+                <option value="homa_ir">HOMA-IR</option>
+                <option value="corrected_calcium">Korrigált Kalcium</option>
+                <option value="cha2ds2_vasc">CHA₂DS₂-VASc</option>
+              </select>
+            </div>
+            <div>
+              <label for="c1" id="c1Lbl">Kreatinin (µmol/L)</label>
+              <input id="c1" type="number" step="0.1" value="112" />
+            </div>
+            <div>
+              <label for="c2" id="c2Lbl">Életkor (év)</label>
+              <input id="c2" type="number" step="0.1" value="54" />
+            </div>
+            <div>
+              <label for="c3" id="c3Lbl">Nem (female / male)</label>
+              <input id="c3" type="text" value="female" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="runCalcBtn">Számítás</button>
+          </div>
+          <div id="calcOut" style="margin-top:10px;"></div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;" />
+          <div class="card-head">
+            <h3>CellGemma-E4B Kutatói K+F Modul</h3>
+            <span class="muted">13 ExpressionDecoder</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="cgDataset">Adathalmaz</label>
+              <select id="cgDataset"></select>
+            </div>
+            <div>
+              <label for="cgDrug">Gyógyszer</label>
+              <input id="cgDrug" type="text" value="Panobinostat" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="runCgBtn">CellGemma predikció futtatása</button>
+          </div>
+          <div id="cgOut" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BILLING, GDPR, ENGINE & ADMIN -->
+    <section class="panel" id="tab-billing">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head">
+          <h2>Előfizetési Csomagok (B2C + B2B — 1 kattintásos teszt váltás)</h2>
+          <span class="muted">Stripe / Barion + Billingo integrációra előkészítve</span>
+        </div>
+        <div id="plansGrid" class="grid-3"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Üzemeltetői Admin Statisztika (Unit Economics)</h2>
+            <button class="btn btn-secondary btn-sm" id="refreshAdminBtn">Frissítés</button>
+          </div>
+          <div id="adminMetrics" class="muted">Betöltés...</div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+          <h3>GDPR Adatkezelés (Elfeledtetéshez való jog)</h3>
+          <p class="muted">Egyetlen kattintással véglegesen törölheted az összes mentett leletedet és mérési pontodat az adatbázisból.</p>
+          <button class="btn btn-danger btn-sm" id="gdprDeleteBtn">Minden mentett adatom törlése (GDPR)</button>
+          <div id="gdprStatus" class="muted" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>AI Motor Konfiguráció (EU GPU / Lokális)</h2>
+            <span class="muted">Ollama / LiteRT-LM / vLLM</span>
+          </div>
+          <label for="cfgMode">Futtatási mód</label>
+          <select id="cfgMode">
+            <option value="auto">Automatikus (Élő MedGemma 2 ha elérhető → Sandbox)</option>
+            <option value="live">Csak élő végpont</option>
+            <option value="sandbox">Sandbox / Demo mód</option>
+          </select>
+          <label for="cfgUrl">OpenAI-kompatibilis végpont URL</label>
+          <input id="cfgUrl" type="text" value="http://127.0.0.1:11434/v1" />
+          <label for="cfgModel">Modell azonosító</label>
+          <input id="cfgModel" type="text" value="medgemma2" />
+          <div class="btn-row">
+            <button class="btn btn-primary" id="probeEngineBtn">Kapcsolat ellenőrzése</button>
+          </div>
+          <pre id="enginePre">Ellenőrzés...</pre>
+        </div>
+      </div>
     </section>
   </main>
 
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="card-head">
+        <h2 id="authModalTitle">Bejelentkezés / Regisztráció</h2>
+        <button class="btn btn-secondary btn-sm" id="closeAuthBtn">Bezárás</button>
+      </div>
+      <div class="preset-strip">
+        <button class="preset-btn" id="switchLoginBtn">Bejelentkezés</button>
+        <button class="preset-btn" id="switchRegBtn">Új fiók létrehozása</button>
+      </div>
+      <div id="regOnlyFields" style="display:none;">
+        <label for="authName">Teljes név</label>
+        <input id="authName" type="text" placeholder="pl. Dr. Nagy Eszter" />
+        <label for="authType">Fiók típusa</label>
+        <select id="authType">
+          <option value="b2c">Magánszemély (B2C — Ingyenes próba)</option>
+          <option value="b2b">Kis Labor / Rendelő (B2B — White-label PDF)</option>
+        </select>
+        <label for="authOrg">Labor / Rendelő neve (B2B esetén)</label>
+        <input id="authOrg" type="text" placeholder="pl. Budai Vérvételi Pont" />
+      </div>
+      <label for="authEmail">E-mail cím</label>
+      <input id="authEmail" type="email" value="demo@lelet.hu" />
+      <label for="authPass">Jelszó</label>
+      <input id="authPass" type="password" value="demo1234" />
+      <div id="authErr" class="muted" style="color:var(--err);margin-top:8px;"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="authSubmitBtn">Tovább</button>
+        <button class="btn btn-secondary" id="logoutBtn" style="display:none;">Kijelentkezés</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const datasetEl = document.getElementById('dataset');
-    const ptypeEl = document.getElementById('ptype');
-    const runBtn = document.getElementById('runBtn');
-    const outputArea = document.getElementById('outputArea');
+    const state = {
+      token: localStorage.getItem('lelet_token') || '',
+      user: null,
+      authMode: 'login',
+      lastSoapCopy: '',
+      lastVisDataUrl: '',
+      orgLogoDataUrl: '',
+    };
 
-    function syncFields() {
-      const t = ptypeEl.value;
-      document.getElementById('drugFields').style.display = t === 'small_molecule' ? 'block' : 'none';
-      document.getElementById('geneFields').style.display = (t === 'crispr' || t === 'cytokine') ? 'block' : 'none';
-      document.getElementById('clinicalFields').style.display = t === 'clinical' ? 'block' : 'none';
-    }
-    ptypeEl.addEventListener('change', syncFields);
-
-    async function init() {
-      const [h, hw, ds] = await Promise.all([
-        fetch('/health').then(r => r.json()),
-        fetch('/hardware').then(r => r.json()),
-        fetch('/datasets').then(r => r.json()),
-      ]);
-      document.getElementById('statusBadge').textContent = `Backend: ${h.backend}${h.is_mock ? ' (Demo)' : ''}`;
-      document.getElementById('hwBadge').textContent = `Tier: ${hw.recommended_tier} · ${hw.ram_total_gb} GB RAM`;
-      datasetEl.innerHTML = ds.datasets.map(d => `<option value="${d.id}">${d.id} — ${d.display_name}</option>`).join('');
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function renderBars(rows, isUp) {
-      const maxAbs = Math.max(0.01, ...rows.map(r => Math.abs(r.predicted_lfc)));
-      return rows.slice(0, 10).map(r => {
-        const pct = Math.min(100, Math.round((Math.abs(r.predicted_lfc) / maxAbs) * 100));
-        return `<div class="bar-row">
-          <strong>${isUp ? '+' : '-'}${r.gene}</strong>
-          <div class="bar-track"><div class="${isUp ? 'bar-fill-up' : 'bar-fill-down'}" style="width:${pct}%"></div></div>
-          <span class="${isUp ? 'pill-up' : 'pill-down'}">${r.predicted_lfc >= 0 ? '+' : ''}${r.predicted_lfc.toFixed(3)}</span>
-        </div>`;
-      }).join('');
+    function authHeaders(extra = {}) {
+      const h = { 'Content-Type': 'application/json', ...extra };
+      if (state.token) h['Authorization'] = 'Bearer ' + state.token;
+      return h;
     }
 
-    runBtn.addEventListener('click', async () => {
-      runBtn.disabled = true;
-      outputArea.innerHTML = '<div class="muted">Predikció futtatása (Stage 1 + Stage 2 ExpressionDecoder)...</div>';
-      try {
-        const t = ptypeEl.value;
-        const body = {
-          dataset: datasetEl.value,
-          perturbation_type: t,
-          drug_name: document.getElementById('drugName').value,
-          drug_smiles: document.getElementById('drugSmiles').value,
-          concentration: document.getElementById('conc').value,
-          gene_symbols: document.getElementById('genes').value.split(',').map(s => s.trim()).filter(Boolean),
-          clinical_treatment: document.getElementById('clinicalName').value,
-          top_n: 12,
-        };
-        const res = await fetch('/predict', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'API hiba');
+    function getEngineCfg() {
+      return {
+        mode: document.getElementById('cfgMode').value,
+        base_url: document.getElementById('cfgUrl').value.trim() || null,
+        model: document.getElementById('cfgModel').value.trim() || null,
+      };
+    }
 
-        const s = data.analysis.stats;
-        outputArea.innerHTML = `
-          <div class="stats">
-            <div class="stat"><span class="muted">Gének</span><strong>${s.num_genes}</strong></div>
-            <div class="stat"><span class="muted">Stage 1 (+ / -)</span><strong>+${s.stage1_up_count} / -${s.stage1_down_count}</strong></div>
-            <div class="stat"><span class="muted">LFC L2 Norm</span><strong>${s.lfc_l2_norm}</strong></div>
-            <div class="stat"><span class="muted">Futásidő</span><strong>${data.elapsed_ms} ms</strong></div>
-          </div>
-          <div class="grid2">
-            <div><h3 style="color:var(--up);margin:4px 0 8px;">▲ Felülszabályozott (+GENE)</h3>${renderBars(data.analysis.top_upregulated, true)}</div>
-            <div><h3 style="color:var(--down);margin:4px 0 8px;">▼ Alulszabályozott (-GENE)</h3>${renderBars(data.analysis.top_downregulated, false)}</div>
-          </div>
-          <h3 style="margin:18px 0 8px;color:var(--accent);">Érintett biológiai útvonalak (Hallmark)</h3>
-          ${data.analysis.pathways.slice(0, 6).map(p => `
-            <div class="pathway">
-              <span>${p.pathway} <span class="muted">(${p.matched_genes.slice(0,5).join(', ')})</span></span>
-              <span class="${p.mean_lfc >= 0 ? 'pill-up' : 'pill-down'}">${p.direction} (${p.mean_lfc >= 0 ? '+' : ''}${p.mean_lfc.toFixed(3)})</span>
-            </div>
-          `).join('')}
-          <details style="margin-top:14px;">
-            <summary class="muted" style="cursor:pointer;">Stage 1 nyers kimenet &amp; metaadatok</summary>
-            <pre>${data.stage1.raw_deg_text}</pre>
-          </details>
-          <p class="muted" style="margin-top:10px;">⚠️ ${data.disclaimer}</p>
-        `;
-      } catch (err) {
-        outputArea.innerHTML = `<div style="color:var(--down);">Hiba: ${err.message}</div>`;
-      } finally {
-        runBtn.disabled = false;
+    // Client-side Hungarian PII scrubber (1st defense layer before network call)
+    function scrubClientPii(text) {
+      let s = text, count = 0;
+      const rules = [
+        [/\b(?:TAJ(?:\s*sz[aá]m)?\s*[:\-]?\s*)?\d{3}[\s\-]\d{3}[\s\-]\d{3}\b/gi, '[TAJ-TOROLVE]'],
+        [/\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g, '[EMAIL-TOROLVE]'],
+        [/(?:\+36|06)[\s\-/]?(?:20|30|31|50|70|1|\d{2})[\s\-/]?\d{3}[\s\-/]?\d{3,4}\b/g, '[TELEFON-TOROLVE]'],
+        [/((?:N[eé]v|P[aá]ciens(?:\s+neve)?|Beteg(?:\s+neve)?)\s*[:\-]\s*)([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű.\-]+(?:\s+[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű.\-]+){1,3})/g, '$1[NEV-TOROLVE]'],
+      ];
+      for (const [rx, rep] of rules) {
+        s = s.replace(rx, (...args) => { count++; return typeof rep === 'string' && rep.includes('$1') ? rep.replace('$1', args[1]) : rep; });
       }
+      return { text: s, count };
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
     });
 
-    init();
+    // Auth UI
+    function syncUserUi() {
+      const qChip = document.getElementById('quotaChip');
+      const banner = document.getElementById('userBanner');
+      const authBtn = document.getElementById('authBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (!state.user) {
+        qChip.textContent = 'Vendég mód';
+        banner.textContent = 'Bejelentkezve: Vendég (kattints a B2C Demo vagy B2B Labor Demo gombra a teljes funkciókhoz)';
+        authBtn.textContent = 'Belépés / Regisztráció';
+        logoutBtn.style.display = 'none';
+        return;
+      }
+      const sub = state.user.subscription;
+      qChip.textContent = `${sub.plan_name} · ${sub.remaining}/${sub.monthly_quota} maradt`;
+      banner.textContent = `Bejelentkezve: ${state.user.full_name} (${state.user.email}) · Szerep: ${state.user.role}`;
+      authBtn.textContent = state.user.full_name.split(' ')[0];
+      logoutBtn.style.display = 'inline-flex';
+
+      const org = state.user.organization;
+      if (org) {
+        document.getElementById('orgName').value = org.name || '';
+        document.getElementById('orgSub').value = org.subtitle || '';
+        document.getElementById('orgFooter').value = org.footer_disclaimer || '';
+        state.orgLogoDataUrl = org.logo_data_url || '';
+        renderOrgLogoPreview();
+      }
+    }
+
+    function renderOrgLogoPreview() {
+      const el = document.getElementById('orgLogoPreview');
+      el.innerHTML = state.orgLogoDataUrl
+        ? `<img src="${esc(state.orgLogoDataUrl)}" alt="Logó" style="height:44px;border-radius:6px;border:1px solid var(--border);padding:3px;" />`
+        : '<span class="muted">Nincs egyedi logó feltöltve (alapértelmezett jelvény használatban).</span>';
+    }
+
+    async function loadSession() {
+      if (!state.token) { syncUserUi(); return; }
+      try {
+        const r = await fetch('/api/auth/me', { headers: authHeaders() });
+        if (!r.ok) { state.token = ''; localStorage.removeItem('lelet_token'); state.user = null; syncUserUi(); return; }
+        const d = await r.json();
+        state.user = d.user;
+        syncUserUi();
+        await Promise.all([loadTrends(), loadReports(), loadAudit(), loadPlans()]);
+      } catch (_) {}
+    }
+
+    async function quickLogin(email, password) {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'Sikertelen belépés');
+      state.token = d.token;
+      state.user = d.user;
+      localStorage.setItem('lelet_token', d.token);
+      syncUserUi();
+      await Promise.all([loadTrends(), loadReports(), loadAudit(), loadPlans(), loadAdmin()]);
+    }
+
+    document.getElementById('demoB2cBtn').addEventListener('click', () => quickLogin('demo@lelet.hu', 'demo1234'));
+    document.getElementById('demoB2bBtn').addEventListener('click', () => quickLogin('labor@praxis.hu', 'labor1234'));
+    document.getElementById('authBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('open'));
+    document.getElementById('closeAuthBtn').addEventListener('click', () => document.getElementById('authModal').classList.remove('open'));
+    document.getElementById('switchLoginBtn').addEventListener('click', () => {
+      state.authMode = 'login';
+      document.getElementById('regOnlyFields').style.display = 'none';
+      document.getElementById('authSubmitBtn').textContent = 'Bejelentkezés';
+    });
+    document.getElementById('switchRegBtn').addEventListener('click', () => {
+      state.authMode = 'register';
+      document.getElementById('regOnlyFields').style.display = 'block';
+      document.getElementById('authSubmitBtn').textContent = 'Regisztráció';
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      state.token = ''; state.user = null; localStorage.removeItem('lelet_token');
+      syncUserUi(); document.getElementById('authModal').classList.remove('open');
+    });
+
+    document.getElementById('authSubmitBtn').addEventListener('click', async () => {
+      const errEl = document.getElementById('authErr');
+      errEl.textContent = '';
+      try {
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPass').value;
+        if (state.authMode === 'login') {
+          await quickLogin(email, password);
+        } else {
+          const r = await fetch('/api/auth/register', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email, password,
+              full_name: document.getElementById('authName').value.trim(),
+              account_type: document.getElementById('authType').value,
+              org_name: document.getElementById('authOrg').value.trim() || null,
+            }),
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.detail || 'Regisztrációs hiba');
+          state.token = d.token; state.user = d.user; localStorage.setItem('lelet_token', d.token);
+          syncUserUi();
+          await Promise.all([loadTrends(), loadReports(), loadAudit(), loadPlans(), loadAdmin()]);
+        }
+        document.getElementById('authModal').classList.remove('open');
+      } catch (e) { errEl.textContent = e.message; }
+    });
+
+    // Presets
+    const LAB_PRESETS = {
+      metabolic: 'Név: Kovács János\nTAJ: 123-456-789\nÉhomi glükóz: 7.4 mmol/L\nHbA1c: 6.9 %\nSzérum kreatinin: 112 umol/L\nLDL-koleszterin: 3.6 mmol/L\nHDL-koleszterin: 1.15 mmol/L\nTriglicerid: 2.3 mmol/L\nCRP: 4.8 mg/L\nKálium: 4.4 mmol/L',
+      thyroid: 'TSH: 6.8 mIU/L\nSzabad T4: 11.2 pmol/L\nHemoglobin: 109 g/L\nFerritin: 11 ug/L\nSzérum vas: 7.4 umol/L\nCRP: 1.8 mg/L',
+      inflam: 'CRP: 68 mg/L\nWBC: 13.8 G/L\nGPT / ALT: 74 U/L\nGOT / AST: 58 U/L\nGGT: 118 U/L\nNátrium: 137 mmol/L\nKálium: 4.1 mmol/L',
+    };
+    document.querySelectorAll('[data-lab-preset]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('labText').value = LAB_PRESETS[b.dataset.labPreset];
+    }));
+
+    const GP_PRESETS = {
+      dm: '58 éves férfi kontroll vizsgálatra érkezett, ismert 2-es típusú diabetes és hypertonia miatt. Reggeli vércukrai 7.8-8.6 mmol/L. RR: 146/88 Hgmm, pulzus 76/min. Szedi: Metformin 2x1000 mg, Ramipril 5 mg. Glükóz: 8.2 mmol/L, HbA1c: 7.4 %, Kreatinin: 118 umol/L.',
+      chest: '64 éves nő terhelésre jelentkező mellkasi szorítás és enyhe nehézlégzés miatt jelentkezett. RR: 158/94 Hgmm, pulzus 88/min, SpO2: 97%. Gyógyszerallergia nem ismert. Szedi: Amlodipin 5 mg, Atorvastatin 20 mg.',
+      uri: '31 éves nő 3 napja tartó torokfájás, száraz köhögés és 38.1 C láz. Gyorsteszt CRP: 14 mg/L, WBC: 9.2 G/L.',
+    };
+    document.querySelectorAll('[data-gp-preset]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('gpNote').value = GP_PRESETS[b.dataset.gpPreset];
+    }));
+
+    // PDF Upload -> /api/reports/extract-pdf
+    document.getElementById('pdfUpload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const banner = document.getElementById('piiBanner');
+      banner.textContent = 'PDF kiolvasása és PII-szűrése folyamatban...';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const r = await fetch('/api/reports/extract-pdf', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pdf_base64: reader.result, filename: file.name }),
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.detail || 'PDF hiba');
+          document.getElementById('labText').value = d.scrubbed_text;
+          banner.innerHTML = `<span style="color:var(--ok);font-weight:600;">✓ PDF beolvasva (${esc(file.name)}) · ${d.redacted_total} személyes adat automatikusan maszkolva!</span>`;
+        } catch (err) {
+          banner.innerHTML = `<span style="color:var(--err);">${esc(err.message)}</span>`;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('scrubNowBtn').addEventListener('click', () => {
+      const res = scrubClientPii(document.getElementById('labText').value);
+      document.getElementById('labText').value = res.text;
+      document.getElementById('piiBanner').innerHTML = `<span style="color:var(--ok);font-weight:600;">✓ Böngésző PII-szűrő: ${res.count} személyes adat eltávolítva küldés előtt.</span>`;
+    });
+
+    // Run Lab Analysis
+    document.getElementById('runLabBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('runLabBtn');
+      const out = document.getElementById('labOutput');
+      btn.disabled = true;
+      const clientScrub = scrubClientPii(document.getElementById('labText').value);
+      if (clientScrub.count > 0) {
+        document.getElementById('piiBanner').innerHTML = `<span style="color:var(--ok);font-weight:600;">✓ ${clientScrub.count} személyes adat (TAJ/név) már a böngészőben maszkolva küldés előtt!</span>`;
+      }
+      out.innerHTML = '<div class="muted">Elemzés futtatása...</div>';
+      try {
+        const res = await fetch('/api/medgemma/lab-analyze', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({
+            lab_text: clientScrub.text,
+            patient_age: Number(document.getElementById('labAge').value || 54),
+            patient_sex: document.getElementById('labSex').value,
+            clinical_context: document.getElementById('labContext').value,
+            profile_label: document.getElementById('labProfile').value || 'Saját profil',
+            report_title: `Laborlelet (${document.getElementById('labDate').value || 'ma'})`,
+            measured_at: document.getElementById('labDate').value || null,
+            ...getEngineCfg(),
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || 'API hiba');
+
+        const c = d.summary_counts;
+        const totalRedacted = clientScrub.count + (d.pii_redacted_count || 0);
+        document.getElementById('labMeta').textContent = `${d.execution_mode.toUpperCase()} · ${d.elapsed_ms} ms · ${totalRedacted} PII törölve`;
+
+        const printBtnHtml = d.report_id && state.token
+          ? `<a class="btn btn-primary btn-sm" target="_blank" href="/api/reports/${encodeURIComponent(d.report_id)}/print?token=${encodeURIComponent(state.token)}">A4 PDF Okoslelet megnyitása</a>`
+          : '';
+
+        out.innerHTML = `
+          <div class="kpi-row">
+            <div class="kpi"><span>Paraméterek</span><strong>${c.total}</strong></div>
+            <div class="kpi"><span>Normál</span><strong style="color:var(--ok);">${c.normal}</strong></div>
+            <div class="kpi"><span>Határérték</span><strong style="color:var(--warn);">${c.borderline}</strong></div>
+            <div class="kpi"><span>Eltérő (H/L)</span><strong style="color:var(--err);">${c.abnormal}</strong></div>
+          </div>
+          ${d.auto_calculators && d.auto_calculators.length ? `<div class="tag-row" style="margin-bottom:8px;">${d.auto_calculators.map(x => `<span class="tag">${esc(x.calculator)}: ${esc(x.value)} ${esc(x.unit)} (${esc(x.category)})</span>`).join('')}</div>` : ''}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Paraméter</th><th>LOINC</th><th>Érték</th><th>Referencia</th><th>Jel</th></tr></thead>
+              <tbody>
+                ${d.observations.map(o => `<tr>
+                  <td><strong>${esc(o.name)}</strong></td>
+                  <td style="font-family:var(--mono);font-size:0.74rem;color:var(--muted);">${esc(o.loinc)}</td>
+                  <td><strong>${esc(o.value)}</strong> ${esc(o.unit)}</td>
+                  <td class="muted">${o.ref_low !== null ? `${o.ref_low} – ${o.ref_high}` : '—'}</td>
+                  <td><span class="pill pill-${esc(o.status)}">${esc(o.flag)}</span></td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="box patient"><div class="box-tag">Közérthető Páciens-Magyarázat</div><div>${esc(d.patient_explanation)}</div></div>
+          <div class="box"><div class="box-tag">5 okos kérdés a következő orvosi vizitre</div><ol style="margin:6px 0 0;padding-left:18px;">${(d.doctor_questions || []).map(q => `<li style="margin:4px 0;">${esc(q)}</li>`).join('')}</ol></div>
+          <div class="box"><div class="box-tag">Szakmai / Labororvosi összefoglaló</div><div>${esc(d.clinician_comment)}</div></div>
+          <div class="btn-row">${printBtnHtml}</div>
+          <p class="muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>
+        `;
+        if (state.user) {
+          await Promise.all([loadSession(), loadAdmin()]);
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="box err">${esc(err.message)}</div>`;
+      } finally { btn.disabled = false; }
+    });
+
+    // Trends SVG Renderer
+    function buildSparkSvg(points) {
+      const w = 260, h = 76, pad = 16;
+      const vals = points.map(p => p.value);
+      const minV = Math.min(...vals), maxV = Math.max(...vals);
+      const span = Math.max(maxV - minV, 0.01);
+      const coords = points.map((p, i) => {
+        const x = points.length === 1 ? w / 2 : pad + (i / (points.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p.value - minV) / span) * (h - pad * 2);
+        return { x, y, ...p };
+      });
+      const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:76px;">
+        <polyline fill="none" stroke="#0f766e" stroke-width="2.2" points="${poly}" />
+        ${coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.6" fill="${c.flag === 'N' ? '#15803d' : '#b91c1c'}"><title>${c.date}: ${c.value}</title></circle>`).join('')}
+      </svg>`;
+    }
+
+    async function loadTrends() {
+      const el = document.getElementById('trendsOutput');
+      if (!state.token) { el.innerHTML = '<div class="muted">Lépj be a trendek megtekintéséhez.</div>'; return; }
+      const r = await fetch('/api/reports/trends', { headers: authHeaders() });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d.series || !d.series.length) {
+        el.innerHTML = '<div class="muted">Még nincs mentett laborérték. Futtass legalább 1 elemzést!</div>';
+        return;
+      }
+      el.innerHTML = `<div class="grid-2">${d.series.slice(0, 6).map(s => {
+        const first = s.points[0], last = s.points[s.points.length - 1];
+        const delta = (last.value - first.value).toFixed(2);
+        return `<div class="trend-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <strong>${esc(s.name)}</strong>
+            <span style="font-family:var(--mono);font-weight:700;">${last.value} ${esc(s.unit)}</span>
+          </div>
+          ${buildSparkSvg(s.points)}
+          <div class="muted" style="display:flex;justify-content:space-between;">
+            <span>${esc(first.date)} → ${esc(last.date)}</span>
+            <span>Δ ${delta >= 0 ? '+' : ''}${delta} (${s.points.length} mérés)</span>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+    document.getElementById('refreshTrendsBtn').addEventListener('click', loadTrends);
+
+    // B2B Branding + Reports + Audit
+    document.getElementById('orgLogoFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.orgLogoDataUrl = r.result; renderOrgLogoPreview(); };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('saveBrandingBtn').addEventListener('click', async () => {
+      const st = document.getElementById('brandingStatus');
+      if (!state.token) { st.textContent = 'Először lépj be (pl. B2B Labor Demo)!'; return; }
+      const r = await fetch('/api/org/branding', {
+        method: 'PUT', headers: authHeaders(),
+        body: JSON.stringify({
+          name: document.getElementById('orgName').value.trim(),
+          subtitle: document.getElementById('orgSub').value.trim(),
+          logo_data_url: state.orgLogoDataUrl,
+          footer_disclaimer: document.getElementById('orgFooter').value.trim(),
+        }),
+      });
+      const d = await r.json();
+      st.innerHTML = r.ok
+        ? '<span style="color:var(--ok);font-weight:600;">✓ White-label branding elmentve! Az A4 PDF Okoslelet már ezt használja.</span>'
+        : `<span style="color:var(--err);">${esc(d.detail || 'Hiba')}</span>`;
+      if (r.ok) { await loadSession(); }
+    });
+
+    async function loadReports() {
+      const el = document.getElementById('reportsList');
+      if (!state.token) { el.innerHTML = '<div class="muted">Lépj be a mentett leletekhez.</div>'; return; }
+      const r = await fetch('/api/reports', { headers: authHeaders() });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d.reports.length) { el.innerHTML = '<div class="muted">Még nincs mentett riport.</div>'; return; }
+      el.innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th>Riport</th><th>Profil</th><th>Státusz</th><th>Műveletek</th></tr></thead>
+        <tbody>${d.reports.map(rep => `<tr>
+          <td><strong>${esc(rep.title)}</strong><div class="muted">${esc(rep.created_at.slice(0, 16).replace('T', ' '))}</div></td>
+          <td>${esc(rep.profile_label)}</td>
+          <td>${rep.clinician_approved
+            ? `<span class="pill pill-normal">✓ Jóváhagyva</span>`
+            : `<span class="pill pill-borderline">Piszkozat</span>`}</td>
+          <td style="white-space:nowrap;">
+            ${!rep.clinician_approved ? `<button class="btn btn-primary btn-sm" data-approve="${esc(rep.id)}">Jóváhagyás</button> ` : ''}
+            <a class="btn btn-secondary btn-sm" target="_blank" href="/api/reports/${encodeURIComponent(rep.id)}/print?token=${encodeURIComponent(state.token)}">A4 PDF</a>
+          </td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+      el.querySelectorAll('[data-approve]').forEach(btn => btn.addEventListener('click', async () => {
+        await fetch(`/api/reports/${encodeURIComponent(btn.dataset.approve)}/approve`, { method: 'POST', headers: authHeaders() });
+        await Promise.all([loadReports(), loadAudit(), loadAdmin()]);
+      }));
+    }
+    document.getElementById('refreshReportsBtn').addEventListener('click', loadReports);
+
+    async function loadAudit() {
+      const el = document.getElementById('auditList');
+      if (!state.token) { el.innerHTML = '<div class="muted">Bejelentkezés szükséges.</div>'; return; }
+      const r = await fetch('/api/audit', { headers: authHeaders() });
+      if (!r.ok) return;
+      const d = await r.json();
+      el.innerHTML = d.logs.length
+        ? `<div class="table-wrap"><table><thead><tr><th>Időpont (UTC)</th><th>Esemény</th><th>Részletek</th></tr></thead><tbody>${d.logs.slice(0, 10).map(l => `<tr>
+            <td style="font-family:var(--mono);font-size:0.74rem;">${esc(l.created_at.slice(0, 19).replace('T', ' '))}</td>
+            <td><strong>${esc(l.action)}</strong></td>
+            <td class="muted">${esc(JSON.stringify(l.meta))}</td>
+          </tr>`).join('')}</tbody></table></div>`
+        : '<div class="muted">Még nincs audit bejegyzés.</div>';
+    }
+
+    // GP SOAP & FHIR
+    document.getElementById('runSoapBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('runSoapBtn');
+      const out = document.getElementById('gpOutput');
+      btn.disabled = true;
+      const scrub = scrubClientPii(document.getElementById('gpNote').value);
+      try {
+        const res = await fetch('/api/medgemma/soap-fhir', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({
+            note_text: scrub.text,
+            patient_label: document.getElementById('gpPatient').value,
+            enable_thinking: document.getElementById('gpThinking').checked,
+            ...getEngineCfg(),
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || 'Hiba');
+        state.lastSoapCopy = `S: ${d.soap.subjective}\nO: ${d.soap.objective}\nA: ${d.soap.assessment}\nP: ${d.soap.plan}\nBNO: ${(d.bno_suggestions || []).map(b => b.code).join(', ')}`;
+        document.getElementById('copySoapBtn').disabled = false;
+        document.getElementById('gpMeta').textContent = `${d.execution_mode.toUpperCase()} · ${d.elapsed_ms} ms`;
+        out.innerHTML = `
+          ${d.red_flags && d.red_flags.length ? `<div class="box err"><strong>Red Flags:</strong><ul>${d.red_flags.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+          <div class="tag-row">${(d.bno_suggestions || []).map(b => `<span class="tag">${esc(b.code)} · ${esc(b.display)}</span>`).join('')}</div>
+          <div class="grid-2">
+            <div class="box"><div class="box-tag">S — Szubjektív</div>${esc(d.soap.subjective)}</div>
+            <div class="box"><div class="box-tag">O — Objektív</div>${esc(d.soap.objective)}</div>
+            <div class="box"><div class="box-tag">A — Értékelés</div>${esc(d.soap.assessment)}</div>
+            <div class="box"><div class="box-tag">P — Terv</div><div style="white-space:pre-line;">${esc(d.soap.plan)}</div></div>
+          </div>
+          ${d.missing_information && d.missing_information.length ? `<div class="box warn"><strong>Hiányzó adatok:</strong><ul>${d.missing_information.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+          <div class="box patient"><div class="box-tag">Betegtájékoztató</div><div style="white-space:pre-line;">${esc(d.patient_summary)}</div></div>
+          <details style="margin-top:10px;"><summary>HL7 FHIR R4 Bundle JSON</summary><pre>${esc(JSON.stringify(d.fhir_bundle, null, 2))}</pre></details>
+        `;
+        if (state.user) await Promise.all([loadSession(), loadAdmin()]);
+      } catch (err) {
+        out.innerHTML = `<div class="box err">${esc(err.message)}</div>`;
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById('copySoapBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(state.lastSoapCopy);
+        const b = document.getElementById('copySoapBtn');
+        b.textContent = 'Kimásolva (beilleszthető)!';
+        setTimeout(() => b.textContent = 'Másolás MedMax/NetDoktor-ba', 1500);
+      } catch (_) {}
+    });
+
+    // Vision + Calculators + CellGemma
+    function drawVis(kind) {
+      const c = document.getElementById('visCanvas');
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.fillStyle = kind === 'ecg' ? '#fff5f5' : (kind === 'microscopy' ? '#f4eef7' : '#ebd3c0');
+      ctx.fillRect(0, 0, w, h);
+      if (kind === 'ecg') {
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 2; ctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const t = (x % 80) / 80;
+          let y = h * 0.56;
+          if (t > 0.12 && t < 0.22) y -= Math.sin((t - 0.12) * Math.PI / 0.1) * 9;
+          else if (t >= 0.30 && t < 0.35) y -= 70;
+          else if (t >= 0.35 && t < 0.39) y += 18;
+          else if (t >= 0.50 && t < 0.68) y -= Math.sin((t - 0.50) * Math.PI / 0.18) * 16;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (kind === 'microscopy') {
+        [[60,60,15],[120,90,14],[180,55,16],[250,115,15],[320,75,14]].forEach(([x,y,r]) => {
+          ctx.fillStyle = 'rgba(224,122,138,0.6)'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#4c3575'; ctx.beginPath(); ctx.arc(205, 95, 21, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#6f422d'; ctx.beginPath(); ctx.ellipse(200, 95, 44, 32, 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+      state.lastVisDataUrl = c.toDataURL('image/png');
+    }
+    document.querySelectorAll('[data-vis]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('visModality').value = b.dataset.vis; drawVis(b.dataset.vis);
+    }));
+    document.getElementById('visFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.lastVisDataUrl = r.result;
+        const img = new Image();
+        img.onload = () => {
+          const c = document.getElementById('visCanvas'), ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          const sc = Math.min(c.width / img.width, c.height / img.height);
+          ctx.drawImage(img, (c.width - img.width * sc) / 2, (c.height - img.height * sc) / 2, img.width * sc, img.height * sc);
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('runVisBtn').addEventListener('click', async () => {
+      const r = await fetch('/api/medgemma/vision', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({
+          image_data_url: state.lastVisDataUrl,
+          modality: document.getElementById('visModality').value,
+          question: document.getElementById('visQ').value,
+          ...getEngineCfg(),
+        }),
+      });
+      const d = await r.json();
+      document.getElementById('visOut').innerHTML = r.ok
+        ? `<div class="box"><div class="box-tag">${esc(d.execution_mode)} · ${esc(d.modality)}</div>${esc(d.findings)}</div>`
+        : `<div class="box err">${esc(d.detail)}</div>`;
+      if (r.ok && state.user) await loadSession();
+    });
+
+    const CALC_META = {
+      egfr: ['Kreatinin (µmol/L)', 112, 'Életkor (év)', 54, 'Nem (female/male)', 'female'],
+      bmi: ['Testsúly (kg)', 84, 'Magasság (cm)', 174, '—', ''],
+      homa_ir: ['Glükóz (mmol/L)', 6.4, 'Inzulin (µIU/mL)', 14.5, '—', ''],
+      corrected_calcium: ['Kalcium (mmol/L)', 2.05, 'Albumin (g/L)', 30, '—', ''],
+      cha2ds2_vasc: ['Életkor (év)', 72, 'HTN+DM (1=igen)', 1, 'Nem (female/male)', 'female'],
+    };
+    document.getElementById('calcSelect').addEventListener('change', (e) => {
+      const m = CALC_META[e.target.value];
+      document.getElementById('c1Lbl').textContent = m[0]; document.getElementById('c1').value = m[1];
+      document.getElementById('c2Lbl').textContent = m[2]; document.getElementById('c2').value = m[3];
+      document.getElementById('c3Lbl').textContent = m[4]; document.getElementById('c3').value = m[5];
+    });
+    document.getElementById('runCalcBtn').addEventListener('click', async () => {
+      const calc = document.getElementById('calcSelect').value;
+      const p1 = Number(document.getElementById('c1').value), p2 = Number(document.getElementById('c2').value), p3 = document.getElementById('c3').value;
+      let params = {};
+      if (calc === 'egfr') params = { creatinine_umol_l: p1, age: p2, sex: p3 || 'female' };
+      else if (calc === 'bmi') params = { weight_kg: p1, height_cm: p2 };
+      else if (calc === 'homa_ir') params = { glucose_mmol_l: p1, insulin_uiu_ml: p2 };
+      else if (calc === 'corrected_calcium') params = { calcium_mmol_l: p1, albumin_g_l: p2 };
+      else params = { age: p1, hypertension: p2 >= 1, diabetes: p2 >= 1, sex: p3 || 'female' };
+      const r = await fetch('/api/medgemma/calculate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calculator: calc, params }) });
+      const d = await r.json();
+      document.getElementById('calcOut').innerHTML = r.ok
+        ? `<div class="box ok"><strong>${esc(d.calculator)}: ${esc(d.value)} ${esc(d.unit)}</strong> — ${esc(d.category)}</div>`
+        : `<div class="box err">${esc(d.detail)}</div>`;
+    });
+
+    document.getElementById('runCgBtn').addEventListener('click', async () => {
+      const r = await fetch('/predict', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataset: document.getElementById('cgDataset').value || 'tahoe', perturbation_type: 'small_molecule', drug_name: document.getElementById('cgDrug').value, concentration: '0.5 uM', top_n: 5 }),
+      });
+      const d = await r.json();
+      if (!r.ok) { document.getElementById('cgOut').innerHTML = `<div class="box err">${esc(d.detail)}</div>`; return; }
+      const up = d.analysis.top_upregulated.slice(0, 4).map(g => `+${g.gene} (${g.predicted_lfc.toFixed(2)})`).join(', ');
+      const dn = d.analysis.top_downregulated.slice(0, 4).map(g => `-${g.gene} (${g.predicted_lfc.toFixed(2)})`).join(', ');
+      document.getElementById('cgOut').innerHTML = `<div class="box"><div class="box-tag">${esc(d.dataset_display)} · ${d.elapsed_ms} ms</div><div><strong>Fel:</strong> ${esc(up)}</div><div><strong>Le:</strong> ${esc(dn)}</div></div>`;
+    });
+
+    // Billing plans, Admin metrics, GDPR delete, Engine probe
+    async function loadPlans() {
+      const r = await fetch('/api/billing/plans');
+      const d = await r.json();
+      const cur = state.user ? state.user.subscription.tier : '';
+      document.getElementById('plansGrid').innerHTML = d.plans.map(p => `
+        <div class="plan-card ${cur === p.id ? 'active-plan' : ''}">
+          <div>
+            <span class="chip ${p.segment === 'b2b' ? 'accent' : 'primary'}">${p.segment.toUpperCase()}</span>
+            <h3 style="margin-top:8px;">${esc(p.name)}</h3>
+            <div class="plan-price">${p.price_huf.toLocaleString('hu-HU')} Ft <span>/ ${esc(p.billing_cycle)}</span></div>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:0.8rem;color:var(--muted);">
+              ${p.features.map(f => `<li>${esc(f)}</li>`).join('')}
+            </ul>
+          </div>
+          <button class="btn ${cur === p.id ? 'btn-secondary' : 'btn-primary'} btn-sm" data-plan="${esc(p.id)}" ${cur === p.id ? 'disabled' : ''}>
+            ${cur === p.id ? 'Aktív csomag' : 'Váltás erre (Teszt)'}
+          </button>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-plan]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!state.token) { document.getElementById('authModal').classList.add('open'); return; }
+        const r2 = await fetch('/api/billing/checkout', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({ tier: btn.dataset.plan }),
+        });
+        if (r2.ok) {
+          const d2 = await r2.json();
+          state.user = d2.user;
+          syncUserUi();
+          await Promise.all([loadPlans(), loadAdmin(), loadAudit()]);
+        }
+      }));
+    }
+
+    async function loadAdmin() {
+      const r = await fetch('/api/admin/metrics');
+      if (!r.ok) return;
+      const m = await r.json();
+      document.getElementById('adminMetrics').innerHTML = `
+        <div class="kpi-row">
+          <div class="kpi"><span>Felhasználók</span><strong>${m.total_users}</strong></div>
+          <div class="kpi"><span>Szervezetek</span><strong>${m.total_organizations}</strong></div>
+          <div class="kpi"><span>Riportok</span><strong>${m.total_reports}</strong></div>
+          <div class="kpi"><span>Jóváhagyott</span><strong>${m.approved_reports}</strong></div>
+        </div>
+        <div class="box ok">
+          <strong>Becsült havi MRR: ${m.estimated_mrr_huf.toLocaleString('hu-HU')} Ft</strong> ·
+          Serverless GPU költség: ~${m.estimated_gpu_cost_huf.toLocaleString('hu-HU')} Ft ·
+          Bruttó árrés: <strong>${m.estimated_gross_margin_pct}%</strong>
+        </div>
+      `;
+    }
+    document.getElementById('refreshAdminBtn').addEventListener('click', loadAdmin);
+
+    document.getElementById('gdprDeleteBtn').addEventListener('click', async () => {
+      const st = document.getElementById('gdprStatus');
+      if (!state.token) { st.textContent = 'Bejelentkezés szükséges.'; return; }
+      const r = await fetch('/api/auth/me/data', { method: 'DELETE', headers: authHeaders() });
+      const d = await r.json();
+      st.innerHTML = `<span style="color:var(--ok);font-weight:600;">✓ Törölve: ${d.deleted_reports} riport, ${d.deleted_observations} mérési pont (auditálva).</span>`;
+      await Promise.all([loadReports(), loadTrends(), loadAudit(), loadAdmin()]);
+    });
+
+    async function probeEngine() {
+      const cfg = getEngineCfg();
+      const q = cfg.base_url ? `?base_url=${encodeURIComponent(cfg.base_url)}&model=${encodeURIComponent(cfg.model || '')}` : '';
+      const [mg, ds] = await Promise.all([
+        fetch('/api/medgemma/status' + q).then(r => r.json()),
+        fetch('/datasets').then(r => r.json()),
+      ]);
+      const chip = document.getElementById('medgemmaChip');
+      if (mg.mode === 'live' && mg.active_endpoint) {
+        chip.className = 'chip ok';
+        chip.textContent = `MedGemma 2 Élő: ${mg.active_endpoint.model}`;
+      } else {
+        chip.className = 'chip accent';
+        chip.textContent = 'MedGemma 2: Sandbox';
+      }
+      document.getElementById('enginePre').textContent = JSON.stringify(mg, null, 2);
+      const sel = document.getElementById('cgDataset');
+      if (!sel.options.length) {
+        sel.innerHTML = ds.datasets.map(d => `<option value="${esc(d.id)}">${esc(d.id)} — ${esc(d.display_name)}</option>`).join('');
+      }
+    }
+    document.getElementById('probeEngineBtn').addEventListener('click', probeEngine);
+
+    // Bootstrap
+    document.getElementById('labDate').value = new Date().toISOString().slice(0, 10);
+    drawVis('ecg');
+    loadPlans();
+    loadAdmin();
+    probeEngine();
+    loadSession();
   </script>
 </body>
 </html>

@@ -18,10 +18,13 @@ class EdgeAiService extends ChangeNotifier {
   String? _lastError;
   String? _statusMessage;
 
+  static const String _envHfToken = String.fromEnvironment('HUGGINGFACE_TOKEN');
+
   EdgeRuntimeSettings _settings = const EdgeRuntimeSettings();
   InferenceModel? _activeModel;
   EmbeddingModel? _activeEmbedder;
   StorageStats? _storageStats;
+  String? _runtimeHfToken;
 
   bool get initialized => _initialized;
   bool get isDownloadingModel => _isDownloadingModel;
@@ -44,6 +47,33 @@ class EdgeAiService extends ChangeNotifier {
 
   bool get hasLoadedModel => _activeModel != null && !(_activeModel?.isClosed ?? true);
   bool get hasLoadedEmbedder => _activeEmbedder != null;
+  bool get hasConfiguredHfToken =>
+      (_runtimeHfToken != null && _runtimeHfToken!.trim().isNotEmpty) ||
+      _envHfToken.trim().isNotEmpty;
+
+  /// True when the currently active LiteRT-LM model is a MedGemma 2 checkpoint.
+  bool get isMedicalModelActive {
+    final name = activeModelSpec?.name.toLowerCase() ?? '';
+    return name.contains('medgemma');
+  }
+
+  /// Friendly display name for UI headers and chat badges.
+  String get activeModelDisplayName =>
+      isMedicalModelActive ? 'MedGemma 2 E4B' : 'Gemma 4';
+
+  void setHuggingFaceToken(String? token) {
+    final trimmed = token?.trim();
+    _runtimeHfToken = (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    notifyListeners();
+  }
+
+  String? _resolveHfToken(String? override) {
+    final direct = override?.trim();
+    if (direct != null && direct.isNotEmpty) return direct;
+    if (_runtimeHfToken != null && _runtimeHfToken!.isNotEmpty) return _runtimeHfToken;
+    if (_envHfToken.trim().isNotEmpty) return _envHfToken.trim();
+    return null;
+  }
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -52,9 +82,11 @@ class EdgeAiService extends ChangeNotifier {
         inferenceEngines: const [LiteRtLmEngine()],
         embeddingBackends: const [LiteRtEmbeddingBackend()],
         webStorageMode: WebStorageMode.streaming,
+        huggingFaceToken: _envHfToken.trim().isEmpty ? null : _envHfToken.trim(),
       );
       _initialized = true;
-      _statusMessage = 'LiteRT-LM motor regisztrálva (Gemma 4 + EmbeddingGemma 2 készen áll).';
+      _statusMessage =
+          'LiteRT-LM motor regisztrálva (MedGemma 2 E4B, Gemma 4 és EmbeddingGemma 2 készen áll).';
       await refreshStorageStats();
     } catch (e) {
       _lastError = 'Inicializálási hiba: $e';
@@ -77,8 +109,18 @@ class EdgeAiService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> installCatalogModel(EdgeModelProfile profile) async {
+  Future<void> installCatalogModel(EdgeModelProfile profile, {String? hfToken}) async {
     await initialize();
+    final effectiveToken = _resolveHfToken(hfToken);
+    if (profile.requiresHfToken && effectiveToken == null) {
+      _lastError =
+          '${profile.title} letöltéséhez Hugging Face Read token szükséges '
+          '(előtte fogadd el a HAI-DEF feltételeket a ${profile.hfRepo} oldalon), '
+          'vagy töltsd be a letöltött .litertlm fájlt a "Helyi .litertlm fájl" gombbal.';
+      notifyListeners();
+      return;
+    }
+
     _isDownloadingModel = true;
     _modelDownloadPercent = 0;
     _lastError = null;
@@ -86,11 +128,27 @@ class EdgeAiService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await FlutterEdgeAi.installModelFromCatalog(profile.variant)
-          .withProgress((percent) {
-        _modelDownloadPercent = percent;
-        notifyListeners();
-      }).install();
+      if (profile.variant != null) {
+        await FlutterEdgeAi.installModelFromCatalog(profile.variant!)
+            .withProgress((percent) {
+          _modelDownloadPercent = percent;
+          notifyListeners();
+        }).install();
+      } else {
+        await FlutterEdgeAi.installModel(
+          modelType: profile.modelType,
+          fileType: ModelFileType.litertlm,
+        )
+            .fromHuggingFace(
+              profile.hfRepo!,
+              file: profile.hfFile,
+              token: effectiveToken,
+            )
+            .withProgress((percent) {
+          _modelDownloadPercent = percent;
+          notifyListeners();
+        }).install();
+      }
       _statusMessage = '${profile.title} sikeresen telepítve!';
       await refreshStorageStats();
     } catch (e) {
@@ -138,11 +196,12 @@ class EdgeAiService extends ChangeNotifier {
     await initialize();
     _isLoadingModel = true;
     _lastError = null;
-    _statusMessage = 'Gemma 4 motor betöltése (${_settings.preferredBackend.name})...';
+    final label = activeModelDisplayName;
+    _statusMessage = '$label motor betöltése (${_settings.preferredBackend.name})...';
     notifyListeners();
 
     try {
-      // Gemma 4 optimal modality order: images -> text -> audio (per Gemma 4 model card §4)
+      // Gemma 4 & MedGemma 2 optimal modality order: images -> text -> audio
       final model = await FlutterEdgeAi.getActiveModel(
         maxTokens: _settings.maxTokens,
         preferredBackend: _settings.preferredBackend,
@@ -151,7 +210,7 @@ class EdgeAiService extends ChangeNotifier {
         multimodalOrder: MultimodalOrder.imagesTextAudio,
       );
       _activeModel = model;
-      _statusMessage = 'Gemma 4 betöltve (kontextus: ${_settings.maxTokens} token, '
+      _statusMessage = '$label betöltve (kontextus: ${_settings.maxTokens} token, '
           'backend: ${_settings.preferredBackend.name}).';
       return model;
     } catch (e) {

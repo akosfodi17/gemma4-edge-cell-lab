@@ -74,5 +74,19 @@ python scripts/hardware_advisor.py
    - CRISPR és citokin perturbációknál **mindig** használd a hivatalos `kg_sentences.json` tudásgráf-mondatot (a `cellgemma_lab` ezt automatikusan beszúrja neked!).
    - Saját single-cell nyers count mátrix esetén a `preprocess_raw_counts()` elvégzi a pseudobulk + CP10K normalizálás + `log1p` átalakítást.
 6. **Ha nincs még dedikált GPU-d, mit érdemes beszerezni / bérelni?**
-   - **Legjobb ár/érték asztali PC-be:** használt/új **RTX 3090 (24 GB)** vagy **RTX 4070 Ti Super / 5070 Ti (16 GB)** → teljes BF16 CellGemma + villámgyors Gemma 4 E4B.
-   - **Legjobb hordozható / halk megoldás:** **MacBook Pro / Mac mini M4 Pro (24–48 GB Unified Memory)** → MLX 4/8-bit CellGemma + Metal Gemma 4 E4B + iOS/macOS Flutter fejlesztés egyben!
+   - **Legjobb ár/érték asztali PC-be:** használt/új **RTX 3090 (24 GB)** vagy **RTX 4070 Ti Super / 5070 Ti (16 GB)** → teljes BF16 CellGemma + villámgyors Gemma 4 E4B / MedGemma 2.
+   - **Legjobb hordozható / halk megoldás:** **MacBook Pro / Mac mini M4 Pro (24–48 GB Unified Memory)** → MLX 4/8-bit CellGemma + Metal Gemma 4 / MedGemma 2 (akár 26B MoE) + iOS/macOS Flutter fejlesztés egyben!
+
+---
+
+## 4. MedGemma 2 — A leghatékonyabb futtatási mód hardverenként
+
+| Hardvered | Ajánlott MedGemma 2 modell | Leghatékonyabb motor | Memóriaigény | Indítás |
+|---|---|---|---|---|
+| **24+ GB NVIDIA GPU** vagy **32+ GB Apple Silicon** | **MedGemma 2 26B MoE** (~4B aktív/token) + **E4B** | **Ollama** (`medgemma2:26b`) vagy **vLLM** (`medgemma-gpu` Docker profil) | ~18–19 GB (kvantált) / ~58 GB (BF16) | `python litert_bridge/run_gemma4_cli.py run --model medgemma2-26b` |
+| **8–16 GB NVIDIA GPU** vagy **16–24 GB Apple Silicon** | **MedGemma 2 E4B** (Text + Vision + Audio) | **Flutter App / LiteRT-LM GPU** (4/8-bit `.litertlm`) vagy **Ollama** (`medgemma2`) | **~4–5 GB** (LiteRT-LM) / ~7 GB (Ollama) | Flutter *Modell Központ* vagy `python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b --backend gpu` |
+| **Dedikált GPU nélkül (12–32 GB RAM)** | **MedGemma 2 E4B** | **LiteRT-LM** (DX12/Vulkan iGPU vagy XNNPack CPU) vagy **Ollama** (`medgemma2`) | **~4–5 GB** (LiteRT-LM) | `python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b` |
+| **Kevés RAM (<12 GB)** | **MedGemma 2 E4B** (4-bit) | Ingyenes **Google Colab T4 GPU** notebook | 0 GB helyi VRAM | Hivatalos MedGemma 2 Colab Quick Start |
+
+> **Miért a LiteRT-LM E4B a leghatékonyabb a legtöbb saját gépen?**
+> A `medgemma-2-e4b-it.litertlm` 4/8-bites vegyes kvantálással csak **~4–5 GB memóriát** igényel, miközben támogatja a **GPU/CPU gyorsítást, képeket, hangot (WAV), Thinking Mode-ot és a natív CellGemma tool callingot** — közvetlenül a Flutter alkalmazásból és a `litert_bridge` szkriptekből is. Ha nem akarsz Hugging Face tokennel bajlódni, vagy 26B MoE-t futtatnál, válaszd az **Ollamát** (`ollama run medgemma2` / `ollama run medgemma2:26b`).

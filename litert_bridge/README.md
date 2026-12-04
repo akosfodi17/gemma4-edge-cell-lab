@@ -17,7 +17,16 @@ Ez a modul 3 önálló, Pythonból / terminálból futtatható rendszert ad a **
 ```bash
 pip install -U litert-lm httpx fastapi uvicorn
 
-# 1) Gemma 4 E2B OpenAI-kompatibilis szerver indítása (8080-as port)
+# --- A) MedGemma 2 (leghatékonyabb helyi futtatás) ---
+# 1a) LiteRT-LM E4B (~4-5 GB RAM, GPU/CPU, Vision+Audio; előtte `hf auth login` + HAI-DEF elfogadás):
+python run_gemma4_cli.py serve --model medgemma2-e4b --backend gpu --port 8080
+python gemma4_cell_agent.py --preset medgemma2 --ask "Vizsgáld meg a Panobinostat hatását Tahoe adathalmazon!"
+
+# 1b) Ollama (HF token nélkül; 4B ~7 GB vagy 26B MoE ~19 GB):
+ollama run medgemma2            # vagy: ollama run medgemma2:26b
+python gemma4_cell_agent.py --preset medgemma2-ollama --ask "Elemezd a MYC CRISPR hatását K562 sejtben!"
+
+# --- B) Gemma 4 E2B / E4B (Apache 2.0, nem kell HF token) ---
 python run_gemma4_cli.py serve --model e2b --port 8080
 
 # 2) Másik terminálban: CellGemma Lab szerver (8420-as port)

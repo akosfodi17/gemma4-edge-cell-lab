@@ -109,22 +109,36 @@ Az alkalmazás megnyitása után:
 ## 💻 Terminál / OpenAI API használat (Flutter nélkül is)
 
 ```bash
-# Gemma 4 E2B interaktív chat terminálban:
+# MedGemma 2 E4B (automatikusan a leghatékonyabb helyi motort választja: LiteRT-LM ~4-5 GB vagy Ollama):
+python litert_bridge/run_gemma4_cli.py run --model medgemma2-e4b --backend gpu
+
+# MedGemma 2 26B MoE (24+ GB VRAM vagy 32+ GB RAM / Apple Silicon esetén Ollama-val):
+python litert_bridge/run_gemma4_cli.py run --model medgemma2-26b
+
+# MedGemma 2 E4B OpenAI-kompatibilis lokális szerver (8080-as port):
+python litert_bridge/run_gemma4_cli.py serve --model medgemma2-e4b --port 8080
+
+# MedGemma 2 <-> CellGemma biomedikai kutatói ügynök (képpel vagy csak szöveggel):
+python litert_bridge/gemma4_cell_agent.py --preset medgemma2 --ask "Elemezd a Panobinostat hatását Tahoe adathalmazon!"
+# Ollama futtatással (HF token nélkül, 4B vagy 26B MoE):
+python litert_bridge/gemma4_cell_agent.py --preset medgemma2-ollama --ask "Mi történik K562 sejtben MYC CRISPR knockdown hatására?"
+python litert_bridge/gemma4_cell_agent.py --preset medgemma2-26b-ollama --image sample.png --ask "Elemezd a képet kutatási célból!"
+
+# Gemma 4 E2B interaktív chat / OpenAI szerver (Apache 2.0, nem kell HF token):
 python litert_bridge/run_gemma4_cli.py run --model e2b
-
-# Gemma 4 OpenAI-kompatibilis lokális szerver (8080-as port — használható VS Code/Cursor/Pythonból):
 python litert_bridge/run_gemma4_cli.py serve --model e2b --port 8080
-
-# Gemma 4 <-> CellGemma terminálos kutatói ügynök:
-python litert_bridge/gemma4_cell_agent.py --ask "Elemezd a Panobinostat hatását Tahoe adathalmazon!"
 ```
+
+> **MedGemma 2 a Flutter alkalmazásban (100% offline GPU/CPU):**
+> 1. Fogadd el a **HAI-DEF** feltételeket a [`litert-community/medgemma-2-e4b-it-litert-lm`](https://huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm) oldalon.
+> 2. A **Modell Központ** fülön írd be a Hugging Face Read tokenedet (vagy indítsd `flutter run --dart-define=HUGGINGFACE_TOKEN=hf_...`-vel), kattints a **MedGemma 2 E4B** *Telepítés* gombjára, majd töltsd be GPU/CPU gyorsítással!
 
 ---
 
 ## 🧪 Tesztek futtatása
 
 ```bash
-# Python backend & ExpressionDecoder tesztek:
+# Python backend & ExpressionDecoder & MedGemma 2 bridge tesztek:
 cd cellgemma_lab && .venv/bin/pytest -v
 
 # Flutter elemzés & unit/widget tesztek:
@@ -133,4 +147,5 @@ cd flutter_edge_lab && flutter analyze --no-fatal-infos && flutter test
 
 ## ⚖️ Licenc és Tudományos Felelősségvállalás
 - A **Gemma 4** és a **CellGemma-E4B** egyaránt **Apache 2.0** nyílt licenc alatt érhető el.
-- A **CellGemma** kizárólag **kutatási és oktatási célra** szolgál — klinikai diagnózisra vagy orvosi döntéshozatalra nem használható; minden biológiai hipotézist laboratóriumban kell validálni.
+- A **MedGemma 2** a Google **Health AI Developer Foundations (HAI-DEF) Terms of Use** licenc alá tartozik.
+- Sem a **CellGemma**, sem a **MedGemma 2** nem önálló klinikai diagnosztikai eszköz — kizárólag **kutatási, fejlesztési és oktatási célra** szolgálnak; klinikai diagnózisra vagy kezelési döntéshozatalra validálás nélkül nem használhatók.

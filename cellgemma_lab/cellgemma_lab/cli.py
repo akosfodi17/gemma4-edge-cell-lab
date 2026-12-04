@@ -30,6 +30,11 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
         print(f"\nAjánlott Tier    : {profile.recommended_tier}")
         print(f"CellGemma backend: {profile.recommended_cellgemma_backend} ({profile.recommended_cellgemma_model})")
         print(f"Gemma 4 LiteRT   : {profile.recommended_gemma4_model} (backend: {profile.recommended_gemma4_backend})")
+        print(
+            f"MedGemma 2       : {profile.recommended_medgemma2_model} "
+            f"(runtime: {profile.recommended_medgemma2_runtime})"
+        )
+        print(f"MedGemma 2 indít.: {profile.recommended_medgemma2_command}")
         print(f"EmbeddingGemma 2 : {profile.recommended_embedder}")
         print("\nEszközök:")
         for k, v in profile.tools.items():

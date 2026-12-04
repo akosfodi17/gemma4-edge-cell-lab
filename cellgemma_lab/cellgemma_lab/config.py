@@ -19,6 +19,14 @@ EMBEDDING_GEMMA2_270M_REPO = "litert-community/embeddinggemma-2-text-270m-litert
 EMBEDDING_GEMMA2_440M_REPO = "litert-community/embeddinggemma-2-text-vision-440m-litert-lm"
 EMBEDDING_GEMMA2_740M_REPO = "litert-community/embeddinggemma-2-740m-litert-lm"
 
+# Official MedGemma 2 models (HAI-DEF Terms of Use — built on Gemma 4)
+MEDGEMMA2_E4B_REPO = "google/medgemma-2-E4B-it"
+MEDGEMMA2_26B_REPO = "google/medgemma-2-26B-A4B-it"
+MEDGEMMA2_E4B_LITERT_REPO = "litert-community/medgemma-2-e4b-it-litert-lm"
+MEDGEMMA2_E4B_LITERT_FILE = "medgemma-2-e4b-it.litertlm"
+MEDGEMMA2_OLLAMA_E4B = "medgemma2"
+MEDGEMMA2_OLLAMA_26B = "medgemma2:26b"
+
 # Exact word-for-word preamble required by CellGemma-E4B (Best Practice #2)
 PREAMBLE = (
     "Examine how the single-cell sample, captured in 'Source:', responds "

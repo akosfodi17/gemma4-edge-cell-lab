@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "cellgemma-lab"
 version = "0.1.0"
 description = "Local CellGemma-E4B two-stage perturbation prediction system, FastAPI service, hardware advisor, and Gemma 4 agent bridge."
-readme = "../README.md"
+readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 dependencies = [
@@ -17,6 +17,7 @@ dependencies = [
     "httpx>=0.27.0",
     "huggingface-hub>=0.26.0",
     "safetensors>=0.4.5",
+    "pypdf>=5.0.0",
 ]
 
 [project.optional-dependencies]

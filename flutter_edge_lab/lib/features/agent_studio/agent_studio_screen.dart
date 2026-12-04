@@ -48,6 +48,7 @@ class _AgentStudioScreenState extends State<AgentStudioScreen> {
   final List<_ChatBubbleItem> _messages = [];
 
   InferenceChat? _chat;
+  String? _chatModelKey;
   Uint8List? _attachedImage;
   Uint8List? _attachedAudioWav;
   bool _isGenerating = false;
@@ -58,6 +59,13 @@ class _AgentStudioScreenState extends State<AgentStudioScreen> {
       'Eléred a lokális CellGemma-E4B biológiai perturbációs eszközeit és a Reachy Mini hang/gesztus hidat. '
       'Ha a felhasználó gyógyszerhatásra, CRISPR génkiütésre vagy géninformációra kérdez rá, hívd meg a megfelelő '
       'CellGemma eszközt, majd magyarázd el érthetően a felül- és alulszabályozott géneket és biológiai útvonalakat.';
+
+  static const _medicalSystemInstruction =
+      'Te egy lokálisan, 100%-ban offline futó MedGemma 2 E4B biomedikai és kutatói multimodális asszisztens vagy. '
+      'Képes vagy orvosi szövegek, képek és hangfelvételek (WAV) elemzésére, valamint natív tool callinggal '
+      'elérni a lokális CellGemma-E4B egysejtű perturbációs labort (gyógyszer, CRISPR, gén tudásgráf). '
+      'Gyógyszerhatás vagy génkiütés kérdésénél hívd meg a CellGemma eszközt, majd értelmezd a mechanizmust. '
+      'Minden válaszban tartsd szem előtt, hogy kutatási és oktatási célú segédlet vagy, NEM klinikai diagnosztikai eszköz.';
 
   @override
   void didUpdateWidget(covariant AgentStudioScreen oldWidget) {
@@ -79,11 +87,22 @@ class _AgentStudioScreenState extends State<AgentStudioScreen> {
   }
 
   Future<InferenceChat?> _ensureChat() async {
-    if (_chat != null && widget.edgeAi.hasLoadedModel) return _chat;
+    final activeSpecName = widget.edgeAi.activeModelSpec?.name;
+    final s = widget.edgeAi.settings;
+    final desiredKey =
+        '${activeSpecName ?? "default"}|img=${s.supportImage}|aud=${s.supportAudio}|think=${s.enableThinking}';
+
+    if (_chat != null && widget.edgeAi.hasLoadedModel && _chatModelKey == desiredKey) {
+      return _chat;
+    }
+
+    await _chat?.close();
+    _chat = null;
+
     final model = widget.edgeAi.activeModel ?? await widget.edgeAi.loadActiveModel();
     if (model == null) return null;
 
-    final s = widget.edgeAi.settings;
+    final isMedical = widget.edgeAi.isMedicalModelActive;
     _chat = await model.openChat(
       tools: AgentToolRouter.agentStudioTools,
       supportsFunctionCalls: true,
@@ -91,8 +110,9 @@ class _AgentStudioScreenState extends State<AgentStudioScreen> {
       supportAudio: s.supportAudio,
       enableThinking: s.enableThinking,
       modelType: ModelType.gemma4,
-      systemInstruction: _systemInstruction,
+      systemInstruction: isMedical ? _medicalSystemInstruction : _systemInstruction,
     );
+    _chatModelKey = desiredKey;
     return _chat;
   }
 
@@ -124,7 +144,9 @@ class _AgentStudioScreenState extends State<AgentStudioScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Először telepítsd és töltsd be a Gemma 4 modellt a Modell Központ fülön!'),
+          content: Text(
+            'Először telepítsd és töltsd be a MedGemma 2 E4B vagy Gemma 4 modellt a Modell Központ fülön!',
+          ),
         ),
       );
       return;
@@ -250,24 +272,38 @@ class _AgentStudioScreenState extends State<AgentStudioScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-          child: Row(
-            children: [
-              const Icon(Icons.auto_awesome, color: Color(0xFF2DD4BF)),
-              const SizedBox(width: 8),
-              Text('Gemma 4 Multimodális Ügynök (CellGemma Tool Calling)',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const Spacer(),
-              IconButton(
-                tooltip: 'JSON átirat másolása (MessageTranscriptCodec)',
-                onPressed: _chat == null ? null : _exportTranscript,
-                icon: const Icon(Icons.copy_all_outlined),
-              ),
-              IconButton(
-                tooltip: 'Beszélgetés törlése',
-                onPressed: _messages.isEmpty ? null : _clearHistory,
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ],
+          child: ListenableBuilder(
+            listenable: widget.edgeAi,
+            builder: (context, _) {
+              final modelLabel = widget.edgeAi.activeModelDisplayName;
+              final isMed = widget.edgeAi.isMedicalModelActive;
+              return Row(
+                children: [
+                  Icon(
+                    isMed ? Icons.medical_information_outlined : Icons.auto_awesome,
+                    color: const Color(0xFF2DD4BF),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '$modelLabel Multimodális Ügynök (CellGemma Tool Calling)',
+                      style: Theme.of(context).textTheme.titleMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'JSON átirat másolása (MessageTranscriptCodec)',
+                    onPressed: _chat == null ? null : _exportTranscript,
+                    icon: const Icon(Icons.copy_all_outlined),
+                  ),
+                  IconButton(
+                    tooltip: 'Beszélgetés törlése',
+                    onPressed: _messages.isEmpty ? null : _clearHistory,
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ],
+              );
+            },
           ),
         ),
         if (_messages.isEmpty)
@@ -287,6 +323,12 @@ class _AgentStudioScreenState extends State<AgentStudioScreen> {
                   label: const Text('✂️ MYC CRISPR knockdown (K562)'),
                   onPressed: () => _sendMessage(
                     'Mi történik egy K562 sejtben MYC CRISPR knockdown hatására? Használd a CellGemma eszközt!',
+                  ),
+                ),
+                ActionChip(
+                  label: const Text('🩺 Biomedikai kivonat + génkeresés'),
+                  onPressed: () => _sendMessage(
+                    'Keress rá a TP53 gén funkciójára a CellGemma tudásgráfban, és foglald össze röviden magyarul (kutatási célra) a daganatbiológiai szerepét!',
                   ),
                 ),
                 ActionChip(

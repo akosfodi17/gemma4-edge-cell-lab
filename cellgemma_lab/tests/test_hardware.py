@@ -1,6 +1,6 @@
 """Tests for hardware tier classification across NVIDIA, Apple Silicon, CPU, and minimal devices."""
 
-from cellgemma_lab.hardware import GpuInfo, classify_hardware, detect_hardware
+from cellgemma_lab.hardware import GpuInfo, classify_hardware, detect_hardware, recommend_medgemma2
 
 
 def test_classify_nvidia_24gb_tier_s():
@@ -63,10 +63,45 @@ def test_classify_cpu_32gb_tier_b():
     assert g4_be == "npu"
 
 
+def test_recommend_medgemma2_tiers():
+    m26, rt26, _ = recommend_medgemma2(
+        os_name="Windows",
+        ram_total_gb=32.0,
+        gpus=[GpuInfo("NVIDIA", "RTX 4090", 24.0, "cuda")],
+        apple_silicon=False,
+    )
+    assert m26 == "medgemma2:26b"
+    assert "26B" in rt26
+
+    m4, rt4, cmd4 = recommend_medgemma2(
+        os_name="Windows",
+        ram_total_gb=16.0,
+        gpus=[GpuInfo("NVIDIA", "RTX 4070", 12.0, "cuda")],
+        apple_silicon=False,
+        has_litert_lm=True,
+    )
+    assert "medgemma-2-e4b-it-litert-lm" in m4
+    assert "litert-lm" in rt4
+    assert "--backend gpu" in cmd4
+
+    m_ol, rt_ol, _ = recommend_medgemma2(
+        os_name="Linux",
+        ram_total_gb=16.0,
+        gpus=[],
+        apple_silicon=False,
+        has_ollama=True,
+        has_litert_lm=False,
+    )
+    assert m_ol == "medgemma2"
+    assert "ollama" in rt_ol
+
+
 def test_detect_hardware_smoke():
     profile = detect_hardware()
     assert profile.cpu_cores >= 1
     assert profile.disk_free_gb >= 0.0
+    assert profile.recommended_medgemma2_model
+    assert profile.recommended_medgemma2_command
     assert profile.recommended_tier in (
         "tier_s_bf16",
         "tier_a_quant_gpu",

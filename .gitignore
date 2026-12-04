@@ -14,8 +14,10 @@ build/
 # Environment & local caches
 .env
 .env.local
+.env.production
+deploy/.env.production
 config/runtime_profile.json
-models/
+/models/
 *.litertlm
 *.gguf
 *.safetensors

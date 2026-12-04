@@ -357,6 +357,35 @@ class SaaSStore:
             "user": user,
         }
 
+    def authenticate_or_create_oauth(
+        self,
+        *,
+        email: str,
+        full_name: str = "",
+        provider: str = "google",
+    ) -> dict[str, Any]:
+        email_clean = email.strip().lower()
+        if "@" not in email_clean:
+            raise ValueError("Érvénytelen OAuth e-mail cím.")
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM users WHERE email = ?", (email_clean,)).fetchone()
+        if row:
+            user = self.get_user_by_id(row["id"])
+            assert user is not None
+            self.log_audit(row["id"], email_clean, "user.oauth_login", row["id"], {"provider": provider})
+            return {
+                "token": self.issue_token(row["id"], email_clean, row["role"]),
+                "user": user,
+            }
+        # First-time Google sign-in creates a free B2C account with a random internal password
+        return self.register_user(
+            email=email_clean,
+            password=secrets.token_urlsafe(24),
+            full_name=full_name or email_clean.split("@", 1)[0],
+            account_type="b2c",
+            initial_tier="free",
+        )
+
     def get_user_by_id(self, user_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
             u = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()

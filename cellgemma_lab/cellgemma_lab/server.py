@@ -135,6 +135,10 @@ class LoginPayload(BaseModel):
     password: str
 
 
+class SupabaseOAuthPayload(BaseModel):
+    access_token: str = Field(..., min_length=10)
+
+
 class CheckoutPayload(BaseModel):
     tier: str
 
@@ -399,6 +403,50 @@ def create_app(
         return HTMLResponse("<h1>LeletÉrtő &amp; MedGemma Praxis Studio API is running. Visit /docs</h1>")
 
     # ---------- Auth & GDPR ----------
+
+    @app.get("/api/auth/config")
+    def auth_config() -> dict[str, Any]:
+        sb_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+        sb_anon = os.getenv("SUPABASE_ANON_KEY", "").strip()
+        enabled = bool(sb_url and sb_anon and "YOUR_PROJECT_REF" not in sb_url)
+        return {
+            "google_oauth_enabled": enabled,
+            "supabase_url": sb_url if enabled else "",
+            "provider": "google",
+        }
+
+    @app.post("/api/auth/oauth/supabase")
+    def auth_oauth_supabase(payload: SupabaseOAuthPayload) -> dict[str, Any]:
+        sb_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+        sb_anon = os.getenv("SUPABASE_ANON_KEY", "").strip()
+        if not sb_url or not sb_anon:
+            raise HTTPException(status_code=503, detail="A Google / Supabase belépés még nincs beállítva.")
+
+        import httpx
+
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                resp = client.get(
+                    f"{sb_url}/auth/v1/user",
+                    headers={
+                        "apikey": sb_anon,
+                        "Authorization": f"Bearer {payload.access_token}",
+                    },
+                )
+            if resp.status_code != 200:
+                raise HTTPException(status_code=401, detail="Érvénytelen vagy lejárt Google / Supabase munkamenet.")
+            info = resp.json()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"OAuth ellenőrzési hiba: {exc}") from exc
+
+        email = str(info.get("email") or "").strip().lower()
+        if not email:
+            raise HTTPException(status_code=400, detail="A Google fiókhoz nem tartozik igazolt e-mail cím.")
+        meta = info.get("user_metadata") or {}
+        full_name = str(meta.get("full_name") or meta.get("name") or email.split("@", 1)[0]).strip()
+        return saas.authenticate_or_create_oauth(email=email, full_name=full_name, provider="google")
 
     @app.post("/api/auth/register")
     def auth_register(payload: RegisterPayload) -> dict[str, Any]:

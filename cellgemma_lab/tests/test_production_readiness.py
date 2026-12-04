@@ -181,3 +181,22 @@ def test_rate_limiter_enforces_429(tmp_path: Path, monkeypatch) -> None:
     assert r2.status_code == 200
     assert r3.status_code == 429
     assert r3.headers.get("retry-after") == "60"
+
+
+def test_auth_config_and_oauth_user_creation(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SUPABASE_URL", "https://xyzproject.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "sb_anon_key_123")
+    client = _make_client(tmp_path)
+
+    r_cfg = client.get("/api/auth/config")
+    assert r_cfg.status_code == 200
+    assert r_cfg.json()["google_oauth_enabled"] is True
+
+    from cellgemma_lab.saas_store import SaaSStore
+
+    store = SaaSStore(db_path=tmp_path / "oauth.db")
+    first = store.authenticate_or_create_oauth(email="anna@gmail.com", full_name="Kovács Anna")
+    second = store.authenticate_or_create_oauth(email="anna@gmail.com", full_name="Kovács Anna")
+    assert first["user"]["id"] == second["user"]["id"]
+    assert first["user"]["subscription"]["tier"] == "free"
+
